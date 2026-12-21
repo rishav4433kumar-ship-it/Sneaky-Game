@@ -1,0 +1,19 @@
+{
+  "name": "Parts of Speech Pro",
+  "short_name": "PoS Pro",
+  "description": "हिंदी और अंग्रेज़ी ग्रामर सीखने का ऑफ़लाइन ऐप (8 Parts, 54 Lessons, 270+ Questions)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f4c5c",
+  "theme_color": "#0f4c5c",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

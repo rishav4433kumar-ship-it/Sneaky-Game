@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Parts of Speech Pro — Hindi & English Grammar App</title>
+  <style>
+    :root {
+      --bg: #eef4f7;
+      --surface: #ffffff;
+      --surface-2: #f6f9fb;
+      --ink: #0f2530;
+      --muted: #516673;
+      --border: #d7e2e8;
+      --primary: #0f4c5c;
+      --primary-2: #16728a;
+      --primary-soft: #e0f2f6;
+      --accent: #f59e0b;
+      --accent-dark: #92400e;
+      --accent-soft: #fef3c7;
+      --good: #059669;
+      --good-bg: #e8fbf4;
+      --bad: #dc2626;
+      --bad-bg: #feecec;
+      --shadow: 0 8px 22px rgba(15, 37, 48, 0.08);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #131d31;
+      --surface-2: #1a263e;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #273552;
+      --primary: #22a6c7;
+      --primary-2: #38bdf8;
+      --primary-soft: #102a3c;
+      --accent: #fbbf24;
+      --accent-dark: #fcd34d;
+      --accent-soft: #312510;
+      --good: #34d399;
+      --good-bg: #0c2c24;
+      --bad: #f87171;
+      --bad-bg: #351618;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+      box-shadow: 0 0 40px rgba(15, 37, 48, 0.1);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* SPLASH */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: radial-gradient(circle at 20% 20%, #17728a 0%, #0f4c5c 45%, #071e26 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      color: #ffffff;
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-badge {
+      width: 84px;
+      height: 84px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.14);
+      border: 1.5px solid rgba(255,255,255,0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin-bottom: 18px;
+      animation: popFloat 2.4s ease-in-out infinite;
+    }
+    .splash-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+    .splash-title { font-size: 34px; font-weight: 900; line-height: 1.15; margin: 0 0 8px 0; }
+    .splash-hi { font-size: 16.5px; color: #e0f2fe; margin: 0 0 22px 0; }
+    .splash-stats { display: flex; gap: 10px; margin-bottom: 24px; }
+    .splash-stat {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 8px 12px;
+      border-radius: 13px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .splash-stat strong { display: block; font-size: 16px; color: #fde68a; }
+    .splash-btn {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0b1f27;
+      border: none;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 14px 36px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245,158,11,0.4);
+    }
+    @keyframes popFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* STICKY HEADER + TOP TABS (Avoids floating bottom orb overlap!) */
+    .sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    .topbar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    [data-theme="dark"] .topbar { background: #0f1a2d; }
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      border: none;
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn.hidden { display: none; }
+    .topbar-meta { flex: 1; min-width: 0; }
+    .topbar-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-sub {
+      font-size: 11px;
+      color: #e0f2fe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .xp-pill {
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .top-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+
+    /* VIEWS */
+    .view { display: none; padding: 13px; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin: 12px 2px 8px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* SEARCH */
+    .search-wrap { position: relative; margin-bottom: 11px; }
+    .search-input {
+      width: 100%;
+      padding: 11px 13px 11px 38px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.65; }
+    .search-results {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-top: 6px;
+      overflow: hidden;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 13px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item small { color: var(--muted); display: block; margin-top: 2px; }
+
+    /* HERO */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f4c5c 0%, #16728a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hero-banner h2 { margin: 0 0 3px 0; font-size: 16px; }
+    .hero-banner p { margin: 0; font-size: 12.5px; color: #e0f2fe; }
+    .hero-cta {
+      background: #fbbf24;
+      color: #0b1f27;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* DEF BOX */
+    .def-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .def-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .def-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .def-label.hi { background: var(--accent-soft); color: var(--accent-dark); }
+
+    /* FILTERS */
+    .filter-pills {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* PART CARDS */
+    .part-list { display: flex; flex-direction: column; gap: 9px; }
+    .part-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--c, #0f4c5c);
+      border-radius: 15px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 37, 48, 0.05);
+    }
+    .part-btn:active { transform: scale(0.99); }
+    .part-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--c, #0f4c5c) 15%, transparent);
+      color: var(--c, #0f4c5c);
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .part-info { flex: 1; min-width: 0; }
+    .part-name { font-size: 15.5px; font-weight: 900; color: var(--ink); }
+    .part-hi { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .mini-bar { height: 5px; background: var(--border); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .mini-fill { height: 100%; background: var(--c, #0f4c5c); border-radius: 999px; transition: width 0.3s ease; }
+    .part-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* SUB-KIND ITEMS */
+    .sub-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .sub-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sub-item.done .sub-num { background: var(--good); color: #ffffff; }
+    .sub-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .sub-hi { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .sub-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .star-flag { color: #f59e0b; font-size: 15px; }
+
+    /* LESSON */
+    .lesson-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .lesson-title { margin: 0; font-size: 20px; font-weight: 900; }
+    .lesson-hi { font-size: 14px; color: var(--primary); font-weight: 800; margin-top: 2px; }
+    .fav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      font-size: 19px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fav-btn.active { background: var(--accent-soft); color: #d97706; border-color: #f59e0b; }
+
+    .kw-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .kw-chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ex-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ex-en { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+    .ex-en mark {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 0 4px;
+      border-radius: 5px;
+      font-weight: 800;
+    }
+    .ex-hi { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .speak-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* 5-QUESTION QUIZ INSIDE LESSON */
+    .q-step-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .q-dot {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.25s ease;
+    }
+    .q-dot.active { background: var(--accent); }
+    .q-dot.done { background: var(--good); }
+
+    .q-prompt {
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      color: var(--ink);
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.48;
+      margin-bottom: 10px;
+    }
+    .q-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+    .quiz-option.correct { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+    .quiz-option.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+    .ans-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .ans-input:focus { border-color: var(--primary); }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn {
+      flex: 1;
+      border: none;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-soft { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+    .btn-accent { background: var(--accent); color: #0b1f27; }
+    .btn-good { background: var(--good); color: #ffffff; }
+    .btn-danger { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+
+    .feedback {
+      margin-top: 9px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: none;
+      line-height: 1.45;
+    }
+    .feedback.good { display: block; background: var(--good-bg); color: var(--good); border: 1px solid var(--good); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+
+    .complete-box {
+      background: var(--good-bg);
+      border: 2px solid var(--good);
+      border-radius: 15px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .complete-box h3 { margin: 0 0 6px 0; color: var(--good); font-size: 17px; }
+    .complete-box p { margin: 0 0 12px 0; font-size: 13.5px; color: var(--ink); }
+
+    /* FLASHCARDS */
+    .fc-scene { perspective: 1000px; margin: 12px 0; }
+    .fc-card {
+      width: 100%;
+      min-height: 250px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s ease;
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, var(--primary-soft) 0%, var(--surface) 100%);
+    }
+    .fc-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .fc-word { font-size: 23px; font-weight: 900; margin: 0 0 8px 0; color: var(--ink); }
+    .fc-sub { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+
+    /* PROGRESS */
+    .ring-wrap { display: flex; align-items: center; gap: 15px; }
+    .badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .badge-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      text-align: center;
+      opacity: 0.5;
+      filter: grayscale(1);
+    }
+    .badge-card.earned {
+      opacity: 1;
+      filter: none;
+      background: var(--accent-soft);
+      border-color: #f59e0b;
+    }
+    .badge-emoji { font-size: 25px; display: block; margin-bottom: 4px; }
+    .badge-name { font-size: 13px; font-weight: 800; }
+    .badge-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .def-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .def-head .def-label { margin-bottom: 0; }
+    .speak-mini {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .speak-mini:active, .speak-btn:active { transform: scale(0.92); }
+    .audio-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f2530;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 400;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      max-width: 90%;
+      text-align: center;
+    }
+  </style>
+  <meta name="theme-color" content="#0f4c5c">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="splash-badge">📘</div>
+    <div class="splash-kicker">Parts of Speech • Fixed Pro v2</div>
+    <h1 class="splash-title">Parts of Speech<br>Pro</h1>
+    <p class="splash-hi">हर पाठ में 5 अलग-अलग प्रश्न + सुनें + पूरा करके आगे बढ़ें</p>
+    <div class="splash-stats">
+      <div class="splash-stat"><strong>8</strong>Parts</div>
+      <div class="splash-stat"><strong>54</strong>Lessons</div>
+      <div class="splash-stat"><strong>270+</strong>Questions</div>
+    </div>
+    <button class="splash-btn" id="startBtn">सीखना शुरू करें →</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- STICKY HEADER + TOP TABS -->
+    <div class="sticky-head">
+      <header class="topbar">
+        <button class="icon-btn hidden" id="backBtn" aria-label="Back">←</button>
+        <div class="topbar-meta">
+          <div class="topbar-title" id="topTitle">Parts of Speech Pro</div>
+          <div class="topbar-sub" id="topSub">हिंदी और अंग्रेज़ी ग्रामर ऐप</div>
+        </div>
+        <div class="xp-pill" id="xpPill">⚡ 0 XP</div>
+        <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
+      </header>
+      <nav class="top-tabs">
+        <button class="nav-btn active" data-tab="home">🏠 सीखें</button>
+        <button class="nav-btn" data-tab="quiz">🎯 क्विज़</button>
+        <button class="nav-btn" data-tab="flash">🗂️ कार्ड्स</button>
+        <button class="nav-btn" data-tab="progress">🏆 प्रगति</button>
+      </nav>
+    </div>
+
+    <!-- HOME VIEW -->
+    <main class="view active" id="homeView">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" type="text" placeholder="खोजें: Proper Noun, Common, संज्ञा, Verb...">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <div class="hero-banner">
+        <div>
+          <h2>हर पाठ के 5 अलग-अलग प्रश्न</h2>
+          <p id="bannerSub">0/54 पाठ पूरे • सही उत्तर पर XP पाएँ</p>
+        </div>
+        <button class="hero-cta" id="quickQuizBtn">मिक्स क्विज़ ▶</button>
+      </div>
+
+      <div class="card">
+        <div class="def-row">
+          <div class="def-box">
+            <div class="def-head">
+              <span class="def-label">English Definition</span>
+              <button class="speak-mini" id="speakHomeEn" title="सुनें">🔊</button>
+            </div>
+            <div id="homeDefEnText">All English words are divided into <strong>8 groups</strong> according to the work they do in a sentence. Each group is called a <strong>Part of Speech</strong>.</div>
+          </div>
+          <div class="def-box">
+            <div class="def-head">
+              <span class="def-label hi">हिंदी परिभाषा</span>
+              <button class="speak-mini" id="speakHomeHi" title="सुनें">🔊</button>
+            </div>
+            <div id="homeDefHiText">अंग्रेज़ी के सभी शब्दों को वाक्य में उनके काम (कार्य) के अनुसार <strong>8 भागों</strong> में बाँटा गया है। इनमें से प्रत्येक भाग को <strong>Part of Speech (शब्द-भेद)</strong> कहते हैं।</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Kinds of Parts of Speech (8 भाग)</span>
+        <span id="homeFavCount">★ 0</span>
+      </div>
+
+      <div class="filter-pills">
+        <button class="pill active" id="filterAll">सभी (8)</button>
+        <button class="pill" id="filterSaved">★ सेव किए हुए</button>
+      </div>
+
+      <div class="part-list" id="partList"></div>
+    </main>
+
+    <!-- PART VIEW -->
+    <section class="view" id="partView">
+      <div class="card" id="partDefCard"></div>
+      <div class="section-title">
+        <span id="subListTitle">Sub-Kinds</span>
+        <span id="partProgressText">0/0</span>
+      </div>
+      <div id="subList"></div>
+    </section>
+
+    <!-- LESSON VIEW -->
+    <section class="view" id="lessonView">
+      <div class="card">
+        <div class="lesson-header-row">
+          <div>
+            <h2 class="lesson-title" id="lessonTitle">Title</h2>
+            <div class="lesson-hi" id="lessonHi">हिंदी नाम</div>
+          </div>
+          <button class="fav-btn" id="favBtn" aria-label="Save lesson">☆</button>
+        </div>
+
+        <div class="def-row">
+          <div class="def-box">
+            <div class="def-head">
+              <span class="def-label">English</span>
+              <button class="speak-mini" id="speakLessonEn" title="सुनें">🔊</button>
+            </div>
+            <div id="lessonDefEn"></div>
+          </div>
+          <div class="def-box">
+            <div class="def-head">
+              <span class="def-label hi">हिंदी में समझें</span>
+              <button class="speak-mini" id="speakLessonHi" title="सुनें">🔊</button>
+            </div>
+            <div id="lessonDefHi"></div>
+          </div>
+        </div>
+        <div class="kw-box" id="lessonKw"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0">
+          <span>Examples (🔊 दबाकर उच्चारण सुनें)</span>
+        </div>
+        <div id="lessonExamples"></div>
+      </div>
+
+      <!-- 5-QUESTION LESSON PRACTICE -->
+      <div class="card" id="practiceCard">
+        <div class="section-title" style="margin-top:0">
+          <span id="practiceTitle">अभ्यास: 5 प्रश्न</span>
+          <span id="practiceCounter">प्रश्न 1 / 5</span>
+        </div>
+        <div class="q-step-dots" id="qStepDots"></div>
+        <div id="practiceBody"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-soft" id="prevSubBtn">← पिछला पाठ</button>
+        <button class="btn btn-accent" id="nextSubBtn">अगला पाठ →</button>
+      </div>
+    </section>
+
+    <!-- MIXED QUIZ VIEW -->
+    <section class="view" id="quizView">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">
+          <span>मिक्स ग्रामर क्विज़ (हर बार नया प्रश्न)</span>
+          <span id="quizStreak">🔥 स्ट्रीक: 0</span>
+        </div>
+        <div class="filter-pills" id="quizFilterBar"></div>
+        <div class="q-prompt" id="quizQuestion"></div>
+        <div id="quizOptions"></div>
+        <div class="feedback" id="quizFeedback"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="nextQuizBtn">अगला नया प्रश्न →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS VIEW -->
+    <section class="view" id="flashView">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">
+          <span>रिविज़न फ्लैशकार्ड्स</span>
+          <span id="fcCounter">1 / 54</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 6px 0">कार्ड पर क्लिक करके हिंदी अर्थ और परिभाषा देखें।</p>
+        <div class="fc-scene">
+          <div class="fc-card" id="fcCard">
+            <div class="fc-face fc-front">
+              <span class="fc-tag" id="fcPartFront"></span>
+              <h3 class="fc-word" id="fcTitleFront"></h3>
+              <p class="fc-sub" id="fcKwFront"></p>
+            </div>
+            <div class="fc-face fc-back">
+              <span class="fc-tag" id="fcPartBack"></span>
+              <h3 class="fc-word" id="fcHiBack"></h3>
+              <p class="fc-sub" id="fcDefBack"></p>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-soft" id="fcPrevBtn">← पिछला</button>
+          <button class="btn btn-accent" id="fcFlipBtn">पलटें ↻</button>
+          <button class="btn btn-primary" id="fcNextBtn">अगला →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS VIEW -->
+    <section class="view" id="progressView">
+      <div class="card">
+        <div class="ring-wrap">
+          <svg width="86" height="86" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke="var(--border)" stroke-width="10" fill="none"/>
+            <circle id="ringCircle" cx="50" cy="50" r="42" stroke="var(--primary)" stroke-width="10" fill="none"
+              stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" transform="rotate(-90 50 50)"/>
+            <text id="ringText" x="50" y="55" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">0%</text>
+          </svg>
+          <div>
+            <h3 style="margin:0 0 4px 0;font-size:18px" id="progHeadline">शुरुआत हो गई!</h3>
+            <p style="margin:0;font-size:13px;color:var(--muted)" id="progSub">0/54 पाठ पूरे • 0 XP</p>
+            <p style="margin:4px 0 0 0;font-size:12.5px;font-weight:700;color:var(--primary)" id="progQuizStat">मिक्स क्विज़ सही: 0</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">उपलब्धि बैज (Badges)</div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">हर भाग की प्रगति</div>
+        <div id="partProgressBars"></div>
+      </div>
+      <div class="card">
+        <button class="btn btn-danger" id="resetBtn" style="width:100%">सभी प्रगति रीसेट करें</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        id: "noun",
+        en: "Noun",
+        hi: "संज्ञा",
+        icon: "N",
+        color: "#0f4c5c",
+        defEn: "A noun is the name of a person, place, animal, thing, quality, or feeling.",
+        defHi: "किसी व्यक्ति, स्थान, जानवर, वस्तु, गुण या भाव के नाम को Noun (संज्ञा) कहते हैं।",
+        subs: [
+          {
+            en: "Proper Noun", hi: "व्यक्तिवाचक संज्ञा",
+            defEn: "The specific name of a particular person, place, day, or thing. Always starts with a capital letter.",
+            defHi: "किसी खास व्यक्ति, जगह, दिन या नदी का अपना असली नाम। हमेशा बड़े अक्षर (Capital Letter) से शुरू होता है।",
+            kw: "Ram, Sita, Patna, India, Monday, Ganga",
+            examples: [
+              ["<mark>Ram</mark> lives in <mark>Patna</mark>.", "राम पटना में रहता है।"],
+              ["<mark>India</mark> is a great country.", "भारत एक महान देश है।"],
+              ["We will meet on <mark>Monday</mark>.", "हम सोमवार को मिलेंगे।"],
+              ["The <mark>Ganga</mark> is a holy river.", "गंगा एक पवित्र नदी है।"]
+            ],
+            hiToEn: { q: "राम पटना में रहता है। → _____ lives in Patna.", ans: "Ram", opts: ["Ram", "boy", "city", "he"] },
+            enToHi: { q: "Patna is a big city. → 'Patna' किस प्रकार की संज्ञा है?", ans: "व्यक्तिवाचक", opts: ["व्यक्तिवाचक", "जातिवाचक", "समूहवाचक", "भाववाचक"] }
+          },
+          {
+            en: "Common Noun", hi: "जातिवाचक संज्ञा",
+            defEn: "A common name given to every person, place, or thing of the same class or kind.",
+            defHi: "जो नाम पूरी जाति या वर्ग का हो (किसी एक खास का नहीं), उसे Common Noun कहते हैं।",
+            kw: "boy, girl, city, book, river, teacher, pen",
+            examples: [
+              ["The <mark>boy</mark> is reading a <mark>book</mark>.", "लड़का एक किताब पढ़ रहा है।"],
+              ["Mumbai is a big <mark>city</mark>.", "मुंबई एक बड़ा शहर है।"],
+              ["My <mark>teacher</mark> is very kind.", "मेरे शिक्षक बहुत दयालु हैं।"]
+            ],
+            hiToEn: { q: "वह एक अच्छी किताब है। → That is a good _____.", ans: "book", opts: ["book", "Ram", "water", "team"] },
+            enToHi: { q: "'city' का हिंदी मतलब क्या है?", ans: "शहर", opts: ["शहर", "गांव", "किताब", "लड़का"] }
+          },
+          {
+            en: "Collective Noun", hi: "समूहवाचक संज्ञा",
+            defEn: "The name of a group or collection of persons, animals, or things taken as one whole.",
+            defHi: "एक ही तरह के कई लोगों या चीज़ों के पूरे समूह (Group) के नाम को Collective Noun कहते हैं।",
+            kw: "team, class, army, crowd, family, bunch",
+            examples: [
+              ["Our <mark>team</mark> won the match.", "हमारी टीम मैच जीत गई।"],
+              ["A <mark>crowd</mark> gathered outside.", "बाहर भीड़ जमा हो गई।"],
+              ["She has a <mark>bunch</mark> of keys.", "उसके पास चाबियों का गुच्छा है।"]
+            ],
+            hiToEn: { q: "हमारी टीम जीत गई। → Our _____ won.", ans: "team", opts: ["team", "gold", "boy", "love"] },
+            enToHi: { q: "'crowd' का हिंदी मतलब क्या है?", ans: "भीड़", opts: ["भीड़", "गुच्छा", "सेना", "परिवार"] }
+          },
+          {
+            en: "Material Noun", hi: "द्रव्यवाचक संज्ञा",
+            defEn: "The name of a substance or material that is measured or weighed, not counted.",
+            defHi: "ऐसे पदार्थ या धातुएँ जिन्हें गिना नहीं जाता, बल्कि नापा या तौला जाता है।",
+            kw: "water, milk, gold, silver, rice, sugar, oil",
+            examples: [
+              ["<mark>Gold</mark> is a precious metal.", "सोना एक कीमती धातु है।"],
+              ["Drink clean <mark>water</mark> daily.", "रोज़ साफ़ पानी पीओ।"],
+              ["Give me some <mark>milk</mark>.", "मुझे थोड़ा दूध दीजिए।"]
+            ],
+            hiToEn: { q: "सोना एक कीमती धातु है। → _____ is a precious metal.", ans: "Gold", opts: ["Gold", "Class", "Honesty", "City"] },
+            enToHi: { q: "'sugar' का हिंदी मतलब क्या है?", ans: "चीनी", opts: ["चीनी", "नमक", "पानी", "तेल"] }
+          },
+          {
+            en: "Abstract Noun", hi: "भाववाचक संज्ञा",
+            defEn: "The name of a quality, state, or feeling that cannot be seen or touched.",
+            defHi: "किसी गुण, अवस्था या भावना का नाम — जिसे देख या छू नहीं सकते, केवल महसूस कर सकते हैं।",
+            kw: "honesty, love, truth, childhood, bravery, happiness",
+            examples: [
+              ["<mark>Honesty</mark> is the best policy.", "ईमानदारी सबसे अच्छी नीति है।"],
+              ["I remember my <mark>childhood</mark>.", "मुझे अपना बचपन याद है।"],
+              ["<mark>Truth</mark> always wins.", "सच्चाई की हमेशा जीत होती है।"]
+            ],
+            hiToEn: { q: "ईमानदारी सबसे अच्छी नीति है। → _____ is the best policy.", ans: "Honesty", opts: ["Honesty", "Water", "Book", "Army"] },
+            enToHi: { q: "'childhood' का हिंदी मतलब क्या है?", ans: "बचपन", opts: ["बचपन", "बुढ़ापा", "खुशी", "बहादुरी"] }
+          }
+        ]
+      },
+      {
+        id: "pronoun",
+        en: "Pronoun",
+        hi: "सर्वनाम",
+        icon: "P",
+        color: "#1f5e6e",
+        defEn: "A pronoun is a word used instead of a noun to avoid repetition.",
+        defHi: "जो शब्द Noun (संज्ञा) की जगह इस्तेमाल होते हैं ताकि एक ही नाम को बार-बार न दोहराना पड़े, उन्हें Pronoun कहते हैं।",
+        subs: [
+          {
+            en: "Personal Pronoun", hi: "पुरुषवाचक सर्वनाम",
+            defEn: "Stands directly for a person, animal, or thing (1st, 2nd, 3rd person).",
+            defHi: "किसी व्यक्ति, जानवर या वस्तु के नाम के बदले सीधे इस्तेमाल होने वाले शब्द।",
+            kw: "I, we, you, he, she, it, they | me, us, him, her, them",
+            examples: [
+              ["<mark>I</mark> am a student.", "मैं एक छात्र हूँ।"],
+              ["She called <mark>me</mark> yesterday.", "उसने मुझे कल बुलाया।"],
+              ["<mark>They</mark> are playing.", "वे खेल रहे हैं।"]
+            ],
+            hiToEn: { q: "उसने मुझे बुलाया। → She called _____.", ans: "me", opts: ["me", "mine", "myself", "my"] },
+            enToHi: { q: "'They' का हिंदी मतलब क्या है?", ans: "वे", opts: ["वे", "हम", "मैं", "तुम"] }
+          },
+          {
+            en: "Possessive Pronoun", hi: "अधिकारवाचक सर्वनाम",
+            defEn: "Shows ownership. A noun never comes immediately after it.",
+            defHi: "किसी चीज़ पर मालिकाना हक बताते हैं। इनके ठीक बाद कभी Noun नहीं आता।",
+            kw: "mine, ours, yours, his, hers, theirs",
+            examples: [
+              ["This book is <mark>mine</mark>.", "यह किताब मेरी है।"],
+              ["That car is <mark>theirs</mark>.", "वह कार उनकी है।"],
+              ["This bag is <mark>hers</mark>.", "यह बैग उसका है।"]
+            ],
+            hiToEn: { q: "यह किताब मेरी है। → This book is _____.", ans: "mine", opts: ["mine", "my", "me", "myself"] },
+            enToHi: { q: "'theirs' का हिंदी मतलब क्या है?", ans: "उनका", opts: ["उनका", "हमारा", "मेरा", "तुम्हारा"] }
+          },
+          {
+            en: "Reflexive Pronoun", hi: "निजवाचक सर्वनाम",
+            defEn: "Shows the action returns to the subject. Placed after the verb.",
+            defHi: "जब काम का असर खुद Subject पर ही पड़े। ये हमेशा Verb के बाद आते हैं।",
+            kw: "myself, ourselves, yourself, himself, herself, itself, themselves",
+            examples: [
+              ["He hurt <mark>himself</mark>.", "उसने खुद को चोट पहुँचा ली।"],
+              ["I saw <mark>myself</mark> in the mirror.", "मैंने खुद को आईने में देखा।"],
+              ["They blamed <mark>themselves</mark>.", "उन्होंने खुद को दोषी ठहराया।"]
+            ],
+            hiToEn: { q: "उसने खुद को चोट पहुँचाई। → He hurt _____.", ans: "himself", opts: ["himself", "his", "him", "he"] },
+            enToHi: { q: "Reflexive Pronoun वाक्य में कहाँ आता है?", ans: "Verb के बाद", opts: ["Verb के बाद", "Subject से पहले", "अंत में ?", "कहीं नहीं"] }
+          },
+          {
+            en: "Emphatic Pronoun", hi: "बलदायक सर्वनाम",
+            defEn: "Same form as Reflexive, used right after the subject for emphasis.",
+            defHi: "Subject पर ज़ोर देने के लिए उपयोग होते हैं। ये Subject के ठीक बाद आते हैं।",
+            kw: "I myself, She herself, We ourselves, He himself",
+            examples: [
+              ["I <mark>myself</mark> cooked the food.", "मैंने खुद ही खाना बनाया।"],
+              ["She <mark>herself</mark> told me.", "उसने खुद मुझे बताया।"],
+              ["We <mark>ourselves</mark> solved it.", "हमने खुद इसे हल किया।"]
+            ],
+            hiToEn: { q: "मैंने खुद यह काम किया। → I _____ did this work.", ans: "myself", opts: ["myself", "mine", "me", "my"] },
+            enToHi: { q: "Emphatic Pronoun का मुख्य काम क्या है?", ans: "ज़ोर देना", opts: ["ज़ोर देना", "सवाल पूछना", "इशारा करना", "गिनती करना"] }
+          },
+          {
+            en: "Demonstrative Pronoun", hi: "संकेतवाचक सर्वनाम",
+            defEn: "Points to a specific person or thing (stands alone without a noun).",
+            defHi: "पास या दूर की वस्तु की ओर इशारा करने वाले शब्द (Noun के बिना अकेले)।",
+            kw: "this, that, these, those",
+            examples: [
+              ["<mark>This</mark> is my pen.", "यह मेरा पेन है।"],
+              ["<mark>Those</mark> are ripe mangoes.", "वे पके हुए आम हैं।"],
+              ["<mark>These</mark> are new chairs.", "ये नई कुर्सियाँ हैं।"]
+            ],
+            hiToEn: { q: "वे मीठे आम हैं। → _____ are sweet mangoes.", ans: "Those", opts: ["Those", "This", "That", "It"] },
+            enToHi: { q: "'These' का हिंदी मतलब क्या है?", ans: "ये", opts: ["ये", "यह", "वह", "वे"] }
+          },
+          {
+            en: "Indefinite Pronoun", hi: "अनिश्चयवाचक सर्वनाम",
+            defEn: "Refers to persons or things in general without naming anyone specific.",
+            defHi: "जब किसी निश्चित व्यक्ति या वस्तु का पता न हो।",
+            kw: "someone, everyone, nobody, nothing, all, some, many, few",
+            examples: [
+              ["<mark>Someone</mark> is at the door.", "दरवाज़े पर कोई है।"],
+              ["<mark>Nobody</mark> came today.", "आज कोई नहीं आया।"],
+              ["<mark>Everyone</mark> is happy.", "हर कोई खुश है।"]
+            ],
+            hiToEn: { q: "दरवाज़े पर कोई है। → _____ is at the door.", ans: "Someone", opts: ["Someone", "Who", "This", "Mine"] },
+            enToHi: { q: "'Nobody' का हिंदी मतलब क्या है?", ans: "कोई नहीं", opts: ["कोई नहीं", "हर कोई", "कोई", "सब"] }
+          },
+          {
+            en: "Distributive Pronoun", hi: "व्यष्टिवाचक सर्वनाम",
+            defEn: "Refers to persons or things one at a time. Always takes a singular verb.",
+            defHi: "समूह में हर एक को अलग-अलग बताने वाले शब्द। हमेशा Singular Verb लगता है।",
+            kw: "each, either, neither",
+            examples: [
+              ["<mark>Each</mark> of the boys is smart.", "हर एक लड़का होशियार है।"],
+              ["<mark>Neither</mark> of these pens works.", "इन दोनों में से कोई पेन नहीं चलता।"],
+              ["<mark>Either</mark> of you can go.", "तुम दोनों में से कोई एक जा सकता है।"]
+            ],
+            hiToEn: { q: "दोनों में से कोई भी नहीं। → _____ of these pens works.", ans: "Neither", opts: ["Neither", "Both", "All", "Some"] },
+            enToHi: { q: "'each' के साथ कौन-सी Verb लगती है?", ans: "Singular", opts: ["Singular", "Plural", "दोनों", "कोई नहीं"] }
+          },
+          {
+            en: "Reciprocal Pronoun", hi: "परस्परवाचक सर्वनाम",
+            defEn: "Shows mutual action or relationship: each other (2), one another (2+).",
+            defHi: "आपसी संबंध बताने के लिए: दो के लिए each other, दो से अधिक के लिए one another।",
+            kw: "each other, one another",
+            examples: [
+              ["Ram and Shyam love <mark>each other</mark>.", "राम और श्याम एक-दूसरे से प्रेम करते हैं।"],
+              ["The students helped <mark>one another</mark>.", "छात्रों ने एक-दूसरे की मदद की।"]
+            ],
+            hiToEn: { q: "दो लोगों के लिए आपसी संबंध → _____", ans: "each other", opts: ["each other", "one another", "myself", "either"] },
+            enToHi: { q: "2 से ज़्यादा लोगों के लिए क्या आता है?", ans: "one another", opts: ["one another", "each other", "neither", "both"] }
+          },
+          {
+            en: "Relative Pronoun", hi: "संबंधवाचक सर्वनाम",
+            defEn: "Joins two sentences and relates to a noun placed before it.",
+            defHi: "वाक्य के बीच में आकर दो वाक्यों को जोड़ते हैं और पहले आए Noun से संबंध बताते हैं।",
+            kw: "who, whom, whose, which, that",
+            examples: [
+              ["The boy <mark>who</mark> came is my friend.", "जो लड़का आया वह मेरा दोस्त है।"],
+              ["This is the book <mark>which</mark> I bought.", "यह वही किताब है जो मैंने खरीदी।"],
+              ["The girl <mark>whose</mark> bag is red won.", "जिस लड़की का बैग लाल है वह जीती।"]
+            ],
+            hiToEn: { q: "जो लड़का आया वह मेरा भाई है। → The boy _____ came is my brother.", ans: "who", opts: ["who", "which", "mine", "what"] },
+            enToHi: { q: "वस्तु के लिए कौन-सा Relative Pronoun लगता है?", ans: "which", opts: ["which", "who", "whom", "myself"] }
+          },
+          {
+            en: "Interrogative Pronoun", hi: "प्रश्नवाचक सर्वनाम",
+            defEn: "Used at the start of a sentence to ask a question.",
+            defHi: "वाक्य की शुरुआत में सवाल पूछने के काम आते हैं (अंत में ?)।",
+            kw: "who, whom, whose, which, what",
+            examples: [
+              ["<mark>Who</mark> are you?", "तुम कौन हो?"],
+              ["<mark>What</mark> is your name?", "तुम्हारा नाम क्या है?"],
+              ["<mark>Whose</mark> pen is this?", "यह किसका पेन है?"]
+            ],
+            hiToEn: { q: "तुम कौन हो? → _____ are you?", ans: "Who", opts: ["Who", "Which", "Whose", "Mine"] },
+            enToHi: { q: "'Whose' का हिंदी मतलब क्या है?", ans: "किसका", opts: ["किसका", "कौन", "क्या", "कहाँ"] }
+          },
+          {
+            en: "Exclamatory Pronoun", hi: "विस्मयादिबोधक सर्वनाम",
+            defEn: "Uses 'What!' to express sudden surprise or wonder.",
+            defHi: "अचानक हैरानी या आश्चर्य दिखाने के लिए What! का प्रयोग।",
+            kw: "What!",
+            examples: [
+              ["<mark>What!</mark> You lost your keys?", "क्या! तुमने चाबी खो दी?"],
+              ["<mark>What!</mark> He failed?", "क्या! वह फेल हो गया?"]
+            ],
+            hiToEn: { q: "हैरानी दिखाने के लिए → _____! You won?", ans: "What", opts: ["What", "Who", "Which", "Whose"] },
+            enToHi: { q: "'What!' के बाद कौन-सा चिह्न आता है?", ans: "विस्मयादिबोधक (!)", opts: ["विस्मयादिबोधक (!)", "पूर्ण विराम (.)", "अल्पविराम (,)", "कोई नहीं"] }
+          }
+        ]
+      },
+      {
+        id: "adjective",
+        en: "Adjective",
+        hi: "विशेषण",
+        icon: "A",
+        color: "#2b6cb0",
+        defEn: "An adjective describes or qualifies a noun or a pronoun.",
+        defHi: "जो शब्द किसी Noun या Pronoun के बारे में बताए (कैसा, कितना, कितने, कौन-सा, किसका), उसे Adjective कहते हैं।",
+        subs: [
+          {
+            en: "Adjective of Quality", hi: "गुणवाचक विशेषण",
+            defEn: "Tells the kind, quality, colour, or shape of a noun ('What kind?').",
+            defHi: "यह बताता है कि Noun कैसा है — अच्छा, बुरा, लंबा, लाल, ईमानदार।",
+            kw: "good, bad, smart, honest, tall, red, sweet",
+            examples: [
+              ["She is an <mark>honest</mark> girl.", "वह एक ईमानदार लड़की है।"],
+              ["He is a <mark>smart</mark> boy.", "वह एक होशियार लड़का है।"],
+              ["I like <mark>fresh</mark> fruits.", "मुझे ताज़े फल पसंद हैं।"]
+            ],
+            hiToEn: { q: "वह एक होशियार लड़का है। → He is a _____ boy.", ans: "smart", opts: ["smart", "two", "my", "which"] },
+            enToHi: { q: "'honest' का हिंदी मतलब क्या है?", ans: "ईमानदार", opts: ["ईमानदार", "दयालु", "लंबा", "मोटा"] }
+          },
+          {
+            en: "Adjective of Quantity", hi: "परिमाणवाचक विशेषण",
+            defEn: "Shows how much of an uncountable thing is meant.",
+            defHi: "जिन चीज़ों को गिना न जाए (दूध, पानी), उनकी मात्रा बताता है ('कितना?')।",
+            kw: "some, much, little, enough, all, whole",
+            examples: [
+              ["Give me <mark>some</mark> water.", "मुझे थोड़ा पानी दीजिए।"],
+              ["There is <mark>little</mark> milk.", "थोड़ा दूध है।"],
+              ["He has <mark>enough</mark> money.", "उसके पास काफी पैसा है।"]
+            ],
+            hiToEn: { q: "मुझे थोड़ा पानी दो। → Give me _____ water.", ans: "some", opts: ["some", "two", "several", "first"] },
+            enToHi: { q: "'enough' का हिंदी मतलब क्या है?", ans: "काफी", opts: ["काफी", "थोड़ा", "पूरा", "कम"] }
+          },
+          {
+            en: "Adjective of Number", hi: "संख्यावाचक विशेषण",
+            defEn: "Shows how many countable things or in what order they stand.",
+            defHi: "गिनने वाली चीज़ों की संख्या या क्रम बताता है (several = कई, लगभग 3 से 7)।",
+            kw: "one, two, first, many, few, several",
+            examples: [
+              ["I bought <mark>two</mark> apples.", "मैंने दो सेब खरीदे।"],
+              ["He tried <mark>several</mark> times.", "उसने कई बार कोशिश की।"],
+              ["She came <mark>first</mark>.", "वह पहले स्थान पर आई।"]
+            ],
+            hiToEn: { q: "उसने कई बार कोशिश की। → He tried _____ times.", ans: "several", opts: ["several", "much", "little", "first"] },
+            enToHi: { q: "'several' का हिंदी मतलब क्या है?", ans: "कई", opts: ["कई", "थोड़ा", "एक", "सब"] }
+          },
+          {
+            en: "Demonstrative Adjective", hi: "संकेतवाचक विशेषण",
+            defEn: "Points out which noun is meant. Always placed right before a noun.",
+            defHi: "Noun के ठीक पहले आकर उसकी तरफ इशारा करता है।",
+            kw: "this, that, these, those (+ Noun)",
+            examples: [
+              ["<mark>This</mark> book is mine.", "यह किताब मेरी है।"],
+              ["<mark>That</mark> shop is open.", "वह दुकान खुली है।"],
+              ["<mark>Those</mark> boys are playing.", "वे लड़के खेल रहे हैं।"]
+            ],
+            hiToEn: { q: "वह दुकान खुली है। → _____ shop is open.", ans: "That", opts: ["That", "My", "Which", "Many"] },
+            enToHi: { q: "Noun के ठीक पहले 'This' आए तो क्या होगा?", ans: "Adjective", opts: ["Adjective", "Pronoun", "Verb", "Adverb"] }
+          },
+          {
+            en: "Possessive Adjective", hi: "अधिकारवाचक विशेषण",
+            defEn: "Shows ownership and always stands right before a noun.",
+            defHi: "Noun के ठीक पहले आकर बताता है कि वह किसका है।",
+            kw: "my, our, your, his, her, its, their (+ Noun)",
+            examples: [
+              ["<mark>My</mark> uncle is kind.", "मेरे चाचा दयालु हैं।"],
+              ["Where is <mark>your</mark> bag?", "तुम्हारा बैग कहाँ है?"],
+              ["They sold <mark>their</mark> house.", "उन्होंने अपना घर बेच दिया।"]
+            ],
+            hiToEn: { q: "मेरा बैग नया है। → _____ bag is new.", ans: "My", opts: ["My", "Mine", "Me", "Myself"] },
+            enToHi: { q: "'our' का हिंदी मतलब क्या है?", ans: "हमारा", opts: ["हमारा", "मेरा", "तुम्हारा", "उसका"] }
+          },
+          {
+            en: "Distributive Adjective", hi: "व्यष्टिवाचक विशेषण",
+            defEn: "Refers to each member of a group individually before a noun.",
+            defHi: "Noun से ठीक पहले आकर हर एक को अलग-अलग बताता है।",
+            kw: "each, every, either, neither (+ Noun)",
+            examples: [
+              ["<mark>Every</mark> student is present.", "हर छात्र मौजूद है।"],
+              ["<mark>Each</mark> boy got a prize.", "हर एक लड़के को इनाम मिला।"]
+            ],
+            hiToEn: { q: "हर ग्राहक खुश है। → _____ customer is happy.", ans: "Every", opts: ["Every", "Many", "Some", "Which"] },
+            enToHi: { q: "'every' का हिंदी मतलब क्या है?", ans: "प्रत्येक", opts: ["प्रत्येक", "कई", "कुछ", "कोई नहीं"] }
+          },
+          {
+            en: "Interrogative Adjective", hi: "प्रश्नवाचक विशेषण",
+            defEn: "Used with a noun to ask a question.",
+            defHi: "Noun के ठीक पहले आकर सवाल पूछने के काम आता है।",
+            kw: "what, which, whose (+ Noun)",
+            examples: [
+              ["<mark>Which</mark> sweet is best?", "कौन-सी मिठाई सबसे अच्छी है?"],
+              ["<mark>Whose</mark> book is this?", "यह किसकी किताब है?"]
+            ],
+            hiToEn: { q: "कौन-सी मिठाई अच्छी है? → _____ sweet is good?", ans: "Which", opts: ["Which", "Who", "That", "My"] },
+            enToHi: { q: "'which pen?' में which क्या है?", ans: "Adjective", opts: ["Adjective", "Pronoun", "Verb", "Noun"] }
+          },
+          {
+            en: "Proper Adjective", hi: "व्यक्तिवाचक विशेषण",
+            defEn: "Formed from a Proper Noun. Always capitalized.",
+            defHi: "देश, राज्य या शहर के नाम (Proper Noun) से बनता है।",
+            kw: "Indian, English, Bihari, Japanese",
+            examples: [
+              ["I love <mark>Indian</mark> sweets.", "मुझे भारतीय मिठाइयाँ पसंद हैं।"],
+              ["We learn <mark>English</mark> grammar.", "हम अंग्रेज़ी व्याकरण सीखते हैं।"]
+            ],
+            hiToEn: { q: "मुझे भारतीय खाना पसंद है। → I love _____ food.", ans: "Indian", opts: ["Indian", "India", "good", "some"] },
+            enToHi: { q: "'Indian' किस Proper Noun से बना है?", ans: "India", opts: ["India", "Asia", "Patna", "Bihar"] }
+          },
+          {
+            en: "Emphasizing Adjective", hi: "बलदायक विशेषण",
+            defEn: "Uses 'own' or 'very' to lay strong stress on a noun.",
+            defHi: "Noun पर खास ज़ोर देने के लिए 'own' (अपना) और 'very' (वही) लगते हैं।",
+            kw: "own, very",
+            examples: [
+              ["This is my <mark>own</mark> kitchen.", "यह मेरी अपनी रसोई है।"],
+              ["This is the <mark>very</mark> pen I wanted.", "यही वह पेन है जो मुझे चाहिए था।"]
+            ],
+            hiToEn: { q: "मेरा अपना घर → my _____ house", ans: "own", opts: ["own", "mine", "one", "some"] },
+            enToHi: { q: "'own' का हिंदी मतलब क्या है?", ans: "अपना खुद का", opts: ["अपना खुद का", "थोड़ा", "बड़ा", "नया"] }
+          },
+          {
+            en: "Exclamatory Adjective", hi: "विस्मयादिबोधक विशेषण",
+            defEn: "Uses 'What' before a noun to express sudden wonder or admiration.",
+            defHi: "अचानक तारीफ़ या हैरानी दिखाने के लिए Noun से पहले 'What' लगता है।",
+            kw: "What a taste! / What an idea!",
+            examples: [
+              ["<mark>What</mark> a taste!", "क्या ज़बरदस्त स्वाद है!"],
+              ["<mark>What</mark> a nice idea!", "कितना अच्छा विचार है!"]
+            ],
+            hiToEn: { q: "कितना अच्छा विचार है! → _____ a nice idea!", ans: "What", opts: ["What", "Who", "Which", "This"] },
+            enToHi: { q: "'What a taste!' का भाव क्या है?", ans: "हैरानी / तारीफ़", opts: ["हैरानी / तारीफ़", "सवाल", "गुस्सा", "आदेश"] }
+          }
+        ]
+      },
+      {
+        id: "verb",
+        en: "Verb",
+        hi: "क्रिया",
+        icon: "V",
+        color: "#0f766e",
+        defEn: "A verb shows an action (go, eat) or a state of being (is, am, are, was, were).",
+        defHi: "जो शब्द किसी काम के करने या किसी अवस्था (होना) को बताए, उसे Verb (क्रिया) कहते हैं। बिना Verb के वाक्य नहीं बनता।",
+        subs: [
+          {
+            en: "Transitive Verb", hi: "सकर्मक क्रिया",
+            defEn: "A main verb that takes an object ('what?' / 'whom?' gets an answer).",
+            defHi: "जिस काम के साथ Object हो (क्या / किसको पूछने पर जवाब मिले)।",
+            kw: "eat (a mango), read (a book), write (a letter)",
+            examples: [
+              ["Ram <mark>eats</mark> a mango.", "राम एक आम खाता है।"],
+              ["She <mark>reads</mark> a book.", "वह एक किताब पढ़ती है।"],
+              ["He <mark>bought</mark> a pen.", "उसने एक पेन खरीदा।"]
+            ],
+            hiToEn: { q: "राम आम खाता है। → Ram _____ a mango.", ans: "eats", opts: ["eats", "sleeps", "is", "goes"] },
+            enToHi: { q: "जिस Verb में Object हो उसे क्या कहते हैं?", ans: "सकर्मक", opts: ["सकर्मक", "अकर्मक", "सहायक", "कोई नहीं"] }
+          },
+          {
+            en: "Intransitive Verb", hi: "अकर्मक क्रिया",
+            defEn: "A main verb that does not need an object.",
+            defHi: "जिस काम में कोई Object नहीं होता — काम Subject पर ही खत्म होता है।",
+            kw: "sleep, laugh, cry, come, go, run",
+            examples: [
+              ["The baby <mark>sleeps</mark>.", "बच्चा सोता है।"],
+              ["He <mark>laughed</mark>.", "वह हँसा।"],
+              ["Birds <mark>fly</mark>.", "पक्षी उड़ते हैं।"]
+            ],
+            hiToEn: { q: "बच्चा सोता है। → The baby _____.", ans: "sleeps", opts: ["sleeps", "eats", "buys", "makes"] },
+            enToHi: { q: "'laughed' का सही उच्चारण क्या है?", ans: "लाफ्ट", opts: ["लाफ्ट", "लाघेड", "लाफिड", "लफेड"] }
+          },
+          {
+            en: "Primary Verbs (Be, Have, Do)", hi: "प्रमुख सहायक क्रियाएँ",
+            defEn: "The three helper families: Be (am/is/are/was/were), Have (has/have/had), Do (do/does/did).",
+            defHi: "Be + V-ing (चल रहा काम), Have + V3 (पूरा हुआ काम), Do + V1 (सवाल / नहीं)।",
+            kw: "is/am/are/was/were | has/have/had | do/does/did",
+            examples: [
+              ["He <mark>is</mark> reading a book.", "वह किताब पढ़ रहा है। (Be + V-ing)"],
+              ["She <mark>has</mark> gone home.", "वह घर जा चुकी है। (Have + V3)"],
+              ["I <mark>do not</mark> tell a lie.", "मैं झूठ नहीं बोलता। (Do + V1)"]
+            ],
+            hiToEn: { q: "वह जा चुका है। → He _____ gone.", ans: "has", opts: ["has", "have", "is", "does"] },
+            enToHi: { q: "'did' के साथ Verb का कौन-सा रूप लगता है?", ans: "V1", opts: ["V1", "V2", "V3", "V-ing"] }
+          },
+          {
+            en: "Modal Verbs", hi: "मोडल सहायक क्रियाएँ",
+            defEn: "Express ability, permission, advice, duty, or future. Always followed by V1.",
+            defHi: "सकता है, चाहिए, शायद, होगा — ये हमेशा V1 के साथ आते हैं।",
+            kw: "can, could, may, should, must, will, shall",
+            examples: [
+              ["I <mark>can</mark> swim.", "मैं तैर सकता हूँ।"],
+              ["You <mark>should</mark> study daily.", "तुम्हें रोज़ पढ़ना चाहिए।"],
+              ["<mark>May</mark> I come in?", "क्या मैं अंदर आ सकता हूँ?"]
+            ],
+            hiToEn: { q: "तुम्हें पढ़ना चाहिए। → You _____ study.", ans: "should", opts: ["should", "can", "did", "was"] },
+            enToHi: { q: "'can' का हिंदी मतलब क्या है?", ans: "सकता है", opts: ["सकता है", "चाहिए", "होगा", "था"] }
+          },
+          {
+            en: "Verb Forms (V1, V2, V3) & -ed", hi: "क्रिया के रूप व उच्चारण",
+            defEn: "V1 = present/base, V2 = past finished action, V3 = completed with has/have/had.",
+            defHi: "go (गो-जाना), went (वेन्ट-गया), gone (गॉन-जा चुका)। -ed के 3 उच्चारण: -ट, -ड, -इड।",
+            kw: "go-went-gone | eat-ate-eaten | asked (आस्क्ट) | wanted (वॉन्टिड)",
+            examples: [
+              ["I <mark>go</mark> (गो) to school.", "मैं स्कूल जाता हूँ। (V1)"],
+              ["I <mark>went</mark> (वेन्ट) yesterday.", "मैं कल गया। (V2)"],
+              ["He has <mark>gone</mark> (गॉन).", "वह जा चुका है। (V3)"]
+            ],
+            hiToEn: { q: "मैं कल गया। → I _____ yesterday.", ans: "went", opts: ["went", "go", "gone", "going"] },
+            enToHi: { q: "'asked' को सही तरह कैसे बोलते हैं?", ans: "आस्क्ट", opts: ["आस्क्ट", "आस्केड", "आस्किड", "अस्कड"] }
+          }
+        ]
+      },
+      {
+        id: "adverb",
+        en: "Adverb",
+        hi: "क्रिया-विशेषण",
+        icon: "Av",
+        color: "#6d28d9",
+        defEn: "An adverb modifies a verb, an adjective, or another adverb.",
+        defHi: "जो शब्द Verb, Adjective या दूसरे Adverb के बारे में बताए (कब, कहाँ, कैसे, कितनी बार, कितना, क्यों)।",
+        subs: [
+          {
+            en: "Adverb of Time", hi: "समयवाचक",
+            defEn: "Tells when an action happened.", defHi: "काम कब हुआ — यह समय बताता है।",
+            kw: "today, yesterday, tomorrow, now, soon",
+            examples: [["He came <mark>yesterday</mark>.", "वह कल आया।"], ["Call me <mark>now</mark>.", "मुझे अभी कॉल करो।"]],
+            hiToEn: { q: "वह कल आया। → He came _____.", ans: "yesterday", opts: ["yesterday", "tomorrow", "here", "slowly"] },
+            enToHi: { q: "'tomorrow' का हिंदी मतलब?", ans: "आने वाला कल", opts: ["आने वाला कल", "बीता कल", "आज", "अभी"] }
+          },
+          {
+            en: "Adverb of Frequency", hi: "बारंबारतावाचक",
+            defEn: "Tells how often an action happens.", defHi: "काम कितनी बार होता है।",
+            kw: "always, daily, often, once, twice, never",
+            examples: [["I go <mark>daily</mark>.", "मैं रोज़ जाता हूँ।"], ["She <mark>always</mark> smiles.", "वह हमेशा मुस्कुराती है।"]],
+            hiToEn: { q: "मैं रोज़ पढ़ता हूँ। → I study _____.", ans: "daily", opts: ["daily", "here", "very", "so"] },
+            enToHi: { q: "'always' का हिंदी मतलब?", ans: "हमेशा", opts: ["हमेशा", "कभी नहीं", "रोज़", "एक बार"] }
+          },
+          {
+            en: "Adverb of Manner", hi: "रीतिवाचक (तरीका)",
+            defEn: "Tells how an action is done (often ends in -ly).", defHi: "काम कैसे हुआ — तरीका बताता है।",
+            kw: "slowly, quickly, carefully, well, happily",
+            examples: [["He runs <mark>quickly</mark>.", "वह तेज़ी से दौड़ता है।"], ["Write <mark>carefully</mark>.", "ध्यान से लिखो।"]],
+            hiToEn: { q: "वह धीरे चलता है। → He walks _____.", ans: "slowly", opts: ["slowly", "slow", "today", "there"] },
+            enToHi: { q: "'carefully' का हिंदी मतलब?", ans: "ध्यान से", opts: ["ध्यान से", "तेज़ी से", "खुशी से", "धीरे से"] }
+          },
+          {
+            en: "Adverb of Place", hi: "स्थानवाचक",
+            defEn: "Tells where an action happens.", defHi: "काम कहाँ हुआ — जगह बताता है।",
+            kw: "here, there, inside, outside, up, down",
+            examples: [["Please come <mark>here</mark>.", "कृपया यहाँ आइए।"], ["Look <mark>up</mark>.", "ऊपर देखो।"]],
+            hiToEn: { q: "बाहर खेलो। → Play _____.", ans: "outside", opts: ["outside", "daily", "very", "now"] },
+            enToHi: { q: "'inside' का हिंदी मतलब?", ans: "अंदर", opts: ["अंदर", "बाहर", "ऊपर", "नीचे"] }
+          },
+          {
+            en: "Adverb of Degree", hi: "परिमाणवाचक (मात्रा)",
+            defEn: "Tells how much or to what extent.", defHi: "कितना ज़्यादा या कम है — यह बताता है।",
+            kw: "very, too, almost, enough, quite",
+            examples: [["She is <mark>very</mark> happy.", "वह बहुत खुश है।"], ["Tea is <mark>too</mark> hot.", "चाय हद से ज़्यादा गरम है।"]],
+            hiToEn: { q: "वह बहुत खुश है। → She is _____ happy.", ans: "very", opts: ["very", "daily", "here", "so"] },
+            enToHi: { q: "'almost' का हिंदी मतलब?", ans: "लगभग", opts: ["लगभग", "बहुत", "काफी", "बिल्कुल"] }
+          },
+          {
+            en: "Interrogative Adverb", hi: "प्रश्नवाचक",
+            defEn: "Asks a question about time, place, reason, or manner.", defHi: "शुरुआत में सवाल पूछने वाले शब्द (अंत में ?)।",
+            kw: "when, where, why, how",
+            examples: [["<mark>Why</mark> are you late?", "तुम देर से क्यों आए?"], ["<mark>Where</mark> do you live?", "तुम कहाँ रहते हो?"]],
+            hiToEn: { q: "तुम कहाँ रहते हो? → _____ do you live?", ans: "Where", opts: ["Where", "Here", "Very", "So"] },
+            enToHi: { q: "'why' का हिंदी मतलब?", ans: "क्यों", opts: ["क्यों", "कब", "कहाँ", "कैसे"] }
+          },
+          {
+            en: "Adverb of Affirmation", hi: "स्वीकारवाचक (हाँ)",
+            defEn: "Expresses positive certainty or yes.", defHi: "किसी बात की पक्की हाँ या सच्चाई बताता है।",
+            kw: "yes, surely, certainly",
+            examples: [["<mark>Surely</mark>, he will win.", "ज़रूर, वह जीतेगा।"], ["<mark>Certainly</mark>, I will help.", "निश्चित रूप से मैं मदद करूँगा।"]],
+            hiToEn: { q: "तुम ज़रूर जीतोगे। → _____, you will win.", ans: "Surely", opts: ["Surely", "Never", "Not", "Today"] },
+            enToHi: { q: "'certainly' का हिंदी मतलब?", ans: "निश्चित रूप से", opts: ["निश्चित रूप से", "कभी नहीं", "शायद", "अक्सर"] }
+          },
+          {
+            en: "Adverb of Negation", hi: "नकारवाचक (नहीं)",
+            defEn: "Expresses denial or negation.", defHi: "किसी बात से मना या इनकार करता है।",
+            kw: "no, not, never",
+            examples: [["I do <mark>not</mark> lie.", "मैं झूठ नहीं बोलता।"], ["He <mark>never</mark> gives up.", "वह कभी हार नहीं मानता।"]],
+            hiToEn: { q: "वह कभी झूठ नहीं बोलता। → He _____ lies.", ans: "never", opts: ["never", "always", "surely", "often"] },
+            enToHi: { q: "'never' का हिंदी मतलब?", ans: "कभी नहीं", opts: ["कभी नहीं", "हमेशा", "हाँ", "ज़रूर"] }
+          },
+          {
+            en: "Adverb of Reason", hi: "कारणवाचक",
+            defEn: "Shows reason or result of an action.", defHi: "काम होने का कारण या नतीजा बताता है।",
+            kw: "therefore, hence, so, thus",
+            examples: [["It rained, <mark>so</mark> we stayed home.", "बारिश हुई, इसलिए हम घर रुके।"], ["He studied, <mark>therefore</mark> he passed.", "वह पढ़ा, इसलिए पास हुआ।"]],
+            hiToEn: { q: "बारिश हुई, इसलिए हम रुके। → It rained, _____ we stayed.", ans: "so", opts: ["so", "never", "here", "very"] },
+            enToHi: { q: "'therefore' का हिंदी मतलब?", ans: "इसलिए", opts: ["इसलिए", "क्योंकि", "लेकिन", "जब"] }
+          },
+          {
+            en: "Relative Adverb", hi: "संबंधवाचक",
+            defEn: "Joins two clauses in the middle (no question mark).", defHi: "वाक्य के बीच में आकर दो वाक्यों को जोड़ते हैं।",
+            kw: "when (जब), where (जहाँ), why",
+            examples: [["I know the place <mark>where</mark> he lives.", "मैं वह जगह जानता हूँ जहाँ वह रहता है।"], ["The day <mark>when</mark> we met.", "वह दिन जब हम मिले।"]],
+            hiToEn: { q: "वह जगह जहाँ वह रहता है। → The place _____ he lives.", ans: "where", opts: ["where", "when", "why", "there"] },
+            enToHi: { q: "बीच में आने वाला 'where' क्या है?", ans: "Relative Adverb", opts: ["Relative Adverb", "Interrogative", "Pronoun", "Noun"] }
+          }
+        ]
+      },
+      {
+        id: "preposition",
+        en: "Preposition",
+        hi: "संबंधबोधक अव्यय",
+        icon: "Pr",
+        color: "#b45309",
+        defEn: "Shows the relation of a noun/pronoun to another word (time, place, motion).",
+        defHi: "जो शब्द Noun/Pronoun से पहले आकर उसका वाक्य के दूसरे शब्दों से समय, जगह या दिशा का संबंध बताए।",
+        subs: [
+          {
+            en: "Preposition of Time", hi: "समय वाले संबंधबोधक",
+            defEn: "at (exact time), on (day/date), in (month/year), since (point), for (period).",
+            defHi: "सटीक समय = at, दिन/तारीख = on, महीना/साल = in, निश्चित समय = since, अवधि = for।",
+            kw: "at, on, in, since, for, by, till",
+            examples: [["Meet me <mark>at</mark> 5 PM.", "मुझे शाम 5 बजे मिलो।"], ["Born <mark>on</mark> Monday.", "सोमवार को जन्मा।"], ["Since <mark>morning</mark> / For 2 hours.", "सुबह से / 2 घंटे से।"]],
+            hiToEn: { q: "सोमवार को → _____ Monday", ans: "on", opts: ["on", "at", "in", "by"] },
+            enToHi: { q: "2 घंटे से (अवधि) के लिए क्या लगेगा?", ans: "for", opts: ["for", "since", "at", "on"] }
+          },
+          {
+            en: "Preposition of Place", hi: "स्थान वाले संबंधबोधक",
+            defEn: "Shows exact position of something.", defHi: "किसी चीज़ की जगह बताता है — अंदर, ऊपर, नीचे, बीच में।",
+            kw: "in, on, under, over, between, among, near",
+            examples: [["The book is <mark>on</mark> the table.", "किताब मेज़ पर है।"], ["Share <mark>between</mark> two boys.", "दो लड़कों के बीच बाँटो।"]],
+            hiToEn: { q: "मेज़ पर → _____ the table", ans: "on", opts: ["on", "in", "to", "from"] },
+            enToHi: { q: "2 से अधिक के बीच बाँटने पर क्या लगता है?", ans: "among", opts: ["among", "between", "under", "on"] }
+          },
+          {
+            en: "Preposition of Motion", hi: "दिशा / गति वाले संबंधबोधक",
+            defEn: "Shows movement toward, into, or across something.", defHi: "जब गति (movement) के साथ कोई चीज़ अंदर या पार जाए।",
+            kw: "to, into, onto, towards, across, through",
+            examples: [["He jumped <mark>into</mark> the river.", "वह नदी में कूद गया।"], ["She is going <mark>to</mark> school.", "वह स्कूल जा रही है।"]],
+            hiToEn: { q: "वह नदी में कूद गया। → He jumped _____ the river.", ans: "into", opts: ["into", "in", "at", "by"] },
+            enToHi: { q: "स्थिर अंदर vs गति से अंदर — गति में क्या लगता है?", ans: "into", opts: ["into", "in", "on", "at"] }
+          },
+          {
+            en: "Fixed Prepositions", hi: "पक्के (Fixed) संबंधबोधक",
+            defEn: "Certain words always take one fixed preposition.", defHi: "कुछ शब्दों के साथ हमेशा एक ही प्रीपोज़िशन तय रहती है।",
+            kw: "fond of, good at, afraid of, listen to, depend on",
+            examples: [["I am <mark>fond of</mark> music.", "मैं संगीत का शौकीन हूँ।"], ["He is <mark>good at</mark> maths.", "वह गणित में अच्छा है।"]],
+            hiToEn: { q: "मेरी बात सुनो → Listen _____ me", ans: "to", opts: ["to", "at", "on", "of"] },
+            enToHi: { q: "'afraid of' का हिंदी मतलब?", ans: "से डरना", opts: ["से डरना", "का शौकीन", "पर गर्व", "में अच्छा"] }
+          }
+        ]
+      },
+      {
+        id: "conjunction",
+        en: "Conjunction",
+        hi: "समुच्चयबोधक अव्यय",
+        icon: "C",
+        color: "#be123c",
+        defEn: "A word that joins two words, phrases, or sentences.",
+        defHi: "जो शब्द दो शब्दों या दो वाक्यों को आपस में जोड़ता है, उसे Conjunction कहते हैं।",
+        subs: [
+          {
+            en: "Co-ordinating (FANBOYS)", hi: "समानपदीय संयोजक",
+            defEn: "Joins two equal sentences: For, And, Nor, But, Or, Yet, So.",
+            defHi: "दो बराबर के वाक्यों को जोड़ने वाले 7 शब्द (FANBOYS)।",
+            kw: "for, and, nor, but, or, yet, so",
+            examples: [["Ram <mark>and</mark> Shyam came.", "राम और श्याम आए।"], ["Poor, <mark>yet</mark> honest.", "गरीब, फिर भी ईमानदार।"]],
+            hiToEn: { q: "वह गरीब है लेकिन ईमानदार है। → He is poor _____ honest.", ans: "but", opts: ["but", "and", "or", "for"] },
+            enToHi: { q: "'yet' का हिंदी मतलब क्या है?", ans: "फिर भी", opts: ["फिर भी", "और", "या", "क्योंकि"] }
+          },
+          {
+            en: "Subordinating Conjunction", hi: "आश्रित संयोजक",
+            defEn: "Joins a dependent clause to a main clause.",
+            defHi: "एक मुख्य और एक आश्रित वाक्य को जोड़ने वाले शब्द।",
+            kw: "because, although, if, unless, until, while, that",
+            examples: [["I stayed <mark>because</mark> it rained.", "मैं रुका क्योंकि बारिश हुई।"], ["<mark>Unless</mark> you work, you fail.", "जब तक मेहनत नहीं करोगे, फेल होगे।"]],
+            hiToEn: { q: "क्योंकि बारिश हुई → _____ it rained", ans: "because", opts: ["because", "but", "or", "and"] },
+            enToHi: { q: "'unless' के साथ 'not' लगता है?", ans: "नहीं", opts: ["नहीं", "हाँ", "कभी-कभी", "हमेशा"] }
+          },
+          {
+            en: "Correlative Conjunction", hi: "जोड़े वाले संयोजक",
+            defEn: "Always used in fixed pairs.",
+            defHi: "ये हमेशा जोड़े में आते हैं (either...or, neither...nor)।",
+            kw: "either...or | neither...nor | both...and | not only...but also",
+            examples: [["<mark>Neither</mark> Ram <mark>nor</mark> Mohan came.", "न तो राम आया, न मोहन।"], ["<mark>Both</mark> India <mark>and</mark> Japan.", "भारत और जापान दोनों।"]],
+            hiToEn: { q: "Either के साथ हमेशा क्या आता है?", ans: "or", opts: ["or", "nor", "and", "but"] },
+            enToHi: { q: "'Neither...nor' का मतलब?", ans: "न तो...न", opts: ["न तो...न", "या तो...या", "दोनों", "फिर भी"] }
+          }
+        ]
+      },
+      {
+        id: "interjection",
+        en: "Interjection",
+        hi: "विस्मयादिबोधक अव्यय",
+        icon: "!",
+        color: "#0369a1",
+        defEn: "Expresses sudden strong feeling such as joy, sorrow, surprise, or approval.",
+        defHi: "अचानक मन की गहरी भावना (खुशी, दुख, आश्चर्य, शाबाशी) दिखाने वाले शब्द।",
+        subs: [
+          {
+            en: "Joy (खुशी)", hi: "हर्ष सूचक",
+            defEn: "Shows sudden happiness or victory.", defHi: "अचानक खुशी या जीत की भावना।",
+            kw: "Hurrah! Hooray! Yippee!",
+            examples: [["<mark>Hurrah!</mark> We won the match.", "वाह! हम मैच जीत गए।"]],
+            hiToEn: { q: "वाह! हम जीत गए → _____! We won.", ans: "Hurrah", opts: ["Hurrah", "Alas", "Hush", "Ouch"] },
+            enToHi: { q: "'Hurrah!' किस भावना का शब्द है?", ans: "खुशी", opts: ["खुशी", "दुख", "डर", "ध्यान"] }
+          },
+          {
+            en: "Sorrow (दुख)", hi: "शोक सूचक",
+            defEn: "Shows grief, loss, or pain.", defHi: "दुख, नुकसान या चोट का दर्द दिखाता है।",
+            kw: "Alas! Ouch! Oh no!",
+            examples: [["<mark>Alas!</mark> He is dead.", "हाय! वह नहीं रहे।"], ["<mark>Ouch!</mark> That hurts.", "उफ़! दर्द हुआ।"]],
+            hiToEn: { q: "हाय! दुख की खबर → _____! Bad news.", ans: "Alas", opts: ["Alas", "Bravo", "Hurrah", "Wow"] },
+            enToHi: { q: "'Ouch!' कब बोलते हैं?", ans: "दर्द होने पर", opts: ["दर्द होने पर", "जीत पर", "स्वागत पर", "शाबाशी पर"] }
+          },
+          {
+            en: "Surprise (आश्चर्य)", hi: "विस्मय सूचक",
+            defEn: "Shows shock or amazement.", defHi: "अचानक हैरानी दिखाता है।",
+            kw: "Wow! Oh! What!",
+            examples: [["<mark>Wow!</mark> What a car!", "वाह! क्या शानदार कार है!"]],
+            hiToEn: { q: "वाह! कितनी सुंदर कार! → _____! Nice car!", ans: "Wow", opts: ["Wow", "Alas", "Hush", "Hello"] },
+            enToHi: { q: "'Wow!' का भाव क्या है?", ans: "आश्चर्य", opts: ["आश्चर्य", "दुख", "गुस्सा", "विदाई"] }
+          },
+          {
+            en: "Approval (शाबाशी)", hi: "प्रशंसा सूचक",
+            defEn: "Praises someone for good work.", defHi: "किसी के अच्छे काम की तारीफ़ / शाबाशी।",
+            kw: "Bravo! Well done!",
+            examples: [["<mark>Bravo!</mark> Well played.", "शाबाश! बहुत अच्छा खेले।"]],
+            hiToEn: { q: "शाबाश! तुमने कर दिखाया → _____! You did it.", ans: "Bravo", opts: ["Bravo", "Alas", "Hush", "Oh no"] },
+            enToHi: { q: "'Bravo!' का हिंदी मतलब?", ans: "शाबाश", opts: ["शाबाश", "हाय", "चुप", "नमस्ते"] }
+          },
+          {
+            en: "Attention (ध्यान)", hi: "चेतावनी / ध्यान सूचक",
+            defEn: "Calls for silence or attention.", defHi: "चुप रहने या ध्यान देने को कहता है।",
+            kw: "Hush! Listen! Look!",
+            examples: [["<mark>Hush!</mark> The baby is sleeping.", "चुप! बच्चा सो रहा है।"]],
+            hiToEn: { q: "चुप! बच्चा सो रहा है → _____! Baby is sleeping.", ans: "Hush", opts: ["Hush", "Wow", "Hurrah", "Bravo"] },
+            enToHi: { q: "'Hush!' का हिंदी मतलब?", ans: "चुप रहो", opts: ["चुप रहो", "शाबाश", "वाह", "नमस्ते"] }
+          },
+          {
+            en: "Greeting (अभिवादन)", hi: "संबोधन सूचक",
+            defEn: "Used when meeting or saying goodbye.", defHi: "मिलते या विदा होते समय बोलने वाले शब्द।",
+            kw: "Hello! Hi! Farewell!",
+            examples: [["<mark>Hello!</mark> How are you?", "नमस्ते! आप कैसे हैं?"]],
+            hiToEn: { q: "नमस्ते! आप कैसे हैं? → _____! How are you?", ans: "Hello", opts: ["Hello", "Alas", "Hush", "Ouch"] },
+            enToHi: { q: "'Farewell!' कब कहते हैं?", ans: "विदाई पर", opts: ["विदाई पर", "चोट पर", "जीत पर", "नींद में"] }
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "pos_pro_v2_fixed";
+    const defaultStore = {
+      completed: {},   // "partId::subIdx" -> true
+      favs: {},        // "partId::subIdx" -> true
+      xp: 0,
+      quizRight: 0,
+      bestStreak: 0,
+      theme: "light"
+    };
+
+    let store = { ...defaultStore };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        store = {
+          ...defaultStore,
+          ...parsed,
+          completed: parsed.completed || {},
+          favs: parsed.favs || {}
+        };
+      }
+    } catch (_) {}
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", store.theme);
+      document.getElementById("themeBtn").textContent = store.theme === "dark" ? "☀️" : "🌙";
+    }
+    applyTheme();
+
+    // Flatten all lessons safely using REAL DATA schema (p.en, s.en, s.kw string, s.examples [en, hi])
+    const ALL_LESSONS = [];
+    DATA.forEach((p, pIdx) => {
+      p.subs.forEach((s, sIdx) => {
+        ALL_LESSONS.push({ pIdx, sIdx, part: p, sub: s, key: `${p.id}::${sIdx}` });
+      });
+    });
+
+    const state = {
+      view: "home",
+      homeFilter: "all",
+      partIdx: 0,
+      subIdx: 0,
+      lessonQuiz: [],     // 5 distinct questions for active lesson
+      lessonQIdx: 0,      // 0..4
+      lessonQCorrect: 0,
+      lessonQAnswered: false,
+      lessonDoneNow: false,
+      quizFilter: "all",
+      quizStreak: 0,
+      lastQuizKey: "",
+      currentQuiz: null,
+      quizAnswered: false,
+      fcIdx: 0
+    };
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function stripTags(html) {
+      return String(html || "").replace(/<[^>]*>/g, "");
+    }
+    function parseKw(kw) {
+      if (Array.isArray(kw)) return kw.map(x => String(x).trim()).filter(Boolean);
+      return String(kw || "").split(",").map(x => x.trim()).filter(Boolean);
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function norm(v) {
+      return String(v || "").trim().toLowerCase().replace(/[.,!?।]/g, "").replace(/\s+/g, " ");
+    }
+    function isSubDone(pId, sIdx) {
+      return Boolean(store.completed[`${pId}::${sIdx}`]);
+    }
+    function countCompletedSubs() {
+      return ALL_LESSONS.filter(x => isSubDone(x.part.id, x.sIdx)).length;
+    }
+    function partCompletedSubs(pIdx) {
+      const p = DATA[pIdx];
+      return p.subs.filter((_, i) => isSubDone(p.id, i)).length;
+    }
+
+    // BUILD 5 DISTINCT, ALWAYS-VARIED QUESTIONS FOR ANY SUB-KIND
+    function buildLessonFiveQuestions(pIdx, sIdx) {
+      const p = DATA[pIdx];
+      const s = p.subs[sIdx];
+      const kws = parseKw(s.kw);
+      const otherSubs = p.subs.filter((_, i) => i !== sIdx);
+      const otherKws = otherSubs.flatMap(o => parseKw(o.kw));
+      const allHiNames = p.subs.map(x => x.hi);
+      const allEnNames = p.subs.map(x => x.en);
+
+      const questions = [];
+
+      // Q1: Original hiToEn question
+      if (s.hiToEn && s.hiToEn.q) {
+        questions.push({
+          type: "हिंदी → English",
+          q: s.hiToEn.q,
+          ans: s.hiToEn.ans,
+          opts: shuffle([...new Set([s.hiToEn.ans, ...(s.hiToEn.opts || [])])]).slice(0, 4)
+        });
+      }
+
+      // Q2: Original enToHi question
+      if (s.enToHi && s.enToHi.q) {
+        questions.push({
+          type: "English → हिंदी",
+          q: s.enToHi.q,
+          ans: s.enToHi.ans,
+          opts: shuffle([...new Set([s.enToHi.ans, ...(s.enToHi.opts || [])])]).slice(0, 4)
+        });
+      }
+
+      // Q3: Example Fill-in-the-blank (dynamically mask <mark> word from a random example)
+      const exWithMark = (s.examples || []).filter(ex => /<mark>(.*?)<\/mark>/.test(ex[0]));
+      if (exWithMark.length) {
+        const picked = exWithMark[Math.floor(Math.random() * exWithMark.length)];
+        const mWord = picked[0].match(/<mark>(.*?)<\/mark>/)[1].trim();
+        const blanked = stripTags(picked[0].replace(/<mark>.*?<\/mark>/, "_____"));
+        const dist = shuffle([...new Set([...kws, ...otherKws])].filter(w => norm(w) !== norm(mWord))).slice(0, 3);
+        const opts = shuffle([mWord, ...dist]).slice(0, 4);
+        questions.push({
+          type: "रिक्त स्थान भरें (Example)",
+          q: `${picked[1]} → ${blanked}`,
+          ans: mWord,
+          opts
+        });
+      }
+
+      // Q4: Identify Hindi name of this sub-kind from its definition
+      const hiDist = shuffle(allHiNames.filter(h => norm(h) !== norm(s.hi)));
+      const fallbackHi = ALL_LESSONS.map(x => x.sub.hi).filter(h => norm(h) !== norm(s.hi));
+      const q4Opts = shuffle([s.hi, ...[...new Set([...hiDist, ...fallbackHi])].slice(0, 3)]);
+      questions.push({
+        type: "परिभाषा पहचानें",
+        q: `"${s.defHi}" — इसे हिंदी में क्या कहते हैं?`,
+        ans: s.hi,
+        opts: q4Opts
+      });
+
+      // Q5: Keyword identification ("इनमें से कौन-सा शब्द ... का उदाहरण है?")
+      const sampleKw = kws[Math.floor(Math.random() * kws.length)] || s.en;
+      const kwDist = shuffle(otherKws.filter(w => !kws.some(k => norm(k) === norm(w))));
+      const globalKwDist = ALL_LESSONS.filter(x => x.part.id !== p.id).flatMap(x => parseKw(x.sub.kw));
+      const q5Opts = shuffle([sampleKw, ...[...new Set([...kwDist, ...globalKwDist])].slice(0, 3)]);
+      questions.push({
+        type: "उदाहरण पहचानें",
+        q: `इनमें से कौन-सा शब्द ${s.en} (${s.hi}) का सही उदाहरण है?`,
+        ans: sampleKw,
+        opts: q5Opts
+      });
+
+      // Ensure at least 5 distinct questions (fallback: English name from Hindi)
+      if (questions.length < 5) {
+        const enDist = shuffle([...new Set([...allEnNames, ...ALL_LESSONS.map(x => x.sub.en)])].filter(e => norm(e) !== norm(s.en))).slice(0, 3);
+        questions.push({
+          type: "नाम बताइए",
+          q: `"${s.hi}" को अंग्रेज़ी में क्या कहते हैं?`,
+          ans: s.en,
+          opts: shuffle([s.en, ...enDist])
+        });
+      }
+
+      // Guarantee unique prompts & shuffle order
+      const seen = new Set();
+      const uniqueQs = questions.filter(q => {
+        if (seen.has(q.q)) return false;
+        seen.add(q.q);
+        return true;
+      });
+      return shuffle(uniqueQs).slice(0, 5);
+    }
+
+    // CONFETTI
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cctx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiRaf = null;
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#fbbf24", "#0f4c5c", "#10b981", "#38bdf8", "#f43f5e"];
+      confettiPieces = Array.from({ length: 38 }, () => ({
+        x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+        y: confettiCanvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 10 - 3,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 55 + Math.random() * 25,
+        rot: Math.random() * 6
+      }));
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      function tick() {
+        cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += 0.14;
+          p.life -= 1;
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.fillStyle = p.color;
+          cctx.globalAlpha = Math.max(0, p.life / 80);
+          cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          cctx.restore();
+        });
+        confettiPieces = confettiPieces.filter(p => p.life > 0);
+        if (confettiPieces.length) confettiRaf = requestAnimationFrame(tick);
+        else cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+      tick();
+    }
+
+    let audioToastTimer = null;
+    function showAudioToast(msg) {
+      let t = document.getElementById("audioToast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "audioToast";
+        t.className = "audio-toast";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.display = "block";
+      if (audioToastTimer) clearTimeout(audioToastTimer);
+      audioToastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function speakText(rawHtml, lang = "en-IN") {
+      const text = stripTags(rawHtml).trim();
+      if (!text) return;
+      try {
+        if (!("speechSynthesis" in window)) {
+          showAudioToast("⚠️ इस ऐप व्यू में आवाज़ बंद है — Chrome में खोलकर सुनें!");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = lang.startsWith("hi") ? 0.92 : 0.88;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        if (voices.length) {
+          const pref = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+          if (pref) u.voice = pref;
+        }
+        u.onerror = () => {
+          showAudioToast("⚠️ आवाज़ नहीं चल सकी — Chrome से इंस्टॉल करके चलाएँ!");
+        };
+        showAudioToast(lang.startsWith("hi") ? "🔊 हिंदी में बोल रहा है..." : "🔊 English में बोल रहा है...");
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        showAudioToast("⚠️ यह ब्राउज़र आवाज़ सपोर्ट नहीं करता — Chrome में खोलें!");
+      }
+    }
+
+    // HEADER
+    function updateHeader() {
+      const backBtn = document.getElementById("backBtn");
+      const title = document.getElementById("topTitle");
+      const sub = document.getElementById("topSub");
+      document.getElementById("xpPill").textContent = `⚡ ${store.xp} XP`;
+
+      backBtn.classList.toggle("hidden", !(state.view === "part" || state.view === "lesson"));
+
+      if (state.view === "home") {
+        title.textContent = "Parts of Speech Pro";
+        sub.textContent = "हिंदी और अंग्रेज़ी ग्रामर ऐप";
+      } else if (state.view === "part") {
+        const p = DATA[state.partIdx];
+        title.textContent = `${p.en} (${p.hi})`;
+        sub.textContent = `${p.subs.length} उप-प्रकार • चुनकर पढ़ें`;
+      } else if (state.view === "lesson") {
+        const p = DATA[state.partIdx];
+        const s = p.subs[state.subIdx];
+        title.textContent = s.en;
+        sub.textContent = `${p.en} • पाठ ${state.subIdx + 1}/${p.subs.length}`;
+      } else if (state.view === "quiz") {
+        title.textContent = "मिक्स ग्रामर क्विज़";
+        sub.textContent = `सही उत्तर: ${store.quizRight} • बेस्ट स्ट्रीक: ${store.bestStreak}`;
+      } else if (state.view === "flash") {
+        title.textContent = "रिविज़न फ्लैशकार्ड्स";
+        sub.textContent = `सभी ${ALL_LESSONS.length} पाठ`;
+      } else if (state.view === "progress") {
+        title.textContent = "आपकी प्रगति";
+        sub.textContent = "XP, बैज और पूर्ण पाठ";
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const tab = btn.dataset.tab;
+        const active = (tab === state.view) || (tab === "home" && (state.view === "part" || state.view === "lesson"));
+        btn.classList.toggle("active", active);
+      });
+    }
+
+    function showView(name) {
+      state.view = name;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`${name}View`).classList.add("active");
+      updateHeader();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (name === "home") renderHome();
+      if (name === "part") renderPart();
+      if (name === "lesson") renderLesson();
+      if (name === "quiz") renderQuizView();
+      if (name === "flash") renderFlashcard();
+      if (name === "progress") renderProgress();
+    }
+
+    // HOME
+    function renderHome() {
+      const doneTotal = countCompletedSubs();
+      document.getElementById("bannerSub").textContent = `${doneTotal}/${ALL_LESSONS.length} पाठ पूरे • XP: ${store.xp}`;
+      const favCount = Object.values(store.favs).filter(Boolean).length;
+      document.getElementById("homeFavCount").textContent = `★ ${favCount}`;
+
+      const list = document.getElementById("partList");
+      list.innerHTML = "";
+
+      if (state.homeFilter === "saved") {
+        const saved = ALL_LESSONS.filter(item => store.favs[item.key]);
+        if (!saved.length) {
+          list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">अभी कोई पाठ सेव नहीं है। किसी भी पाठ में जाकर ☆ दबाएँ।</div>`;
+          return;
+        }
+        saved.forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = "sub-item" + (isSubDone(item.part.id, item.sIdx) ? " done" : "");
+          btn.innerHTML = `
+            <div class="sub-num">${isSubDone(item.part.id, item.sIdx) ? "✓" : item.sIdx + 1}</div>
+            <div>
+              <div class="sub-title">${escapeHtml(item.sub.en)}</div>
+              <div class="sub-hi">${escapeHtml(item.part.en)} • ${escapeHtml(item.sub.hi)}</div>
+            </div>
+            <div class="sub-actions"><span class="star-flag">★</span></div>
+          `;
+          btn.addEventListener("click", () => {
+            state.partIdx = item.pIdx;
+            state.subIdx = item.sIdx;
+            showView("lesson");
+          });
+          list.appendChild(btn);
+        });
+        return;
+      }
+
+      DATA.forEach((p, idx) => {
+        const doneC = partCompletedSubs(idx);
+        const pct = Math.round((doneC / p.subs.length) * 100);
+        const btn = document.createElement("button");
+        btn.className = "part-btn";
+        btn.style.setProperty("--c", p.color);
+        btn.innerHTML = `
+          <div class="part-icon">${escapeHtml(p.icon)}</div>
+          <div class="part-info">
+            <div class="part-name">${escapeHtml(p.en)}</div>
+            <div class="part-hi">${escapeHtml(p.hi)}</div>
+            <div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="part-badge">${doneC}/${p.subs.length}</div>
+        `;
+        btn.addEventListener("click", () => {
+          state.partIdx = idx;
+          showView("part");
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    // PART VIEW
+    function renderPart() {
+      const p = DATA[state.partIdx];
+      document.getElementById("partDefCard").innerHTML = `
+        <div class="def-row">
+          <div class="def-box">
+            <div class="def-head">
+              <span class="def-label">English Definition</span>
+              <button class="speak-mini" id="speakPartEn" title="सुनें">🔊</button>
+            </div>
+            <div>${escapeHtml(p.defEn)}</div>
+          </div>
+          <div class="def-box">
+            <div class="def-head">
+              <span class="def-label hi">हिंदी परिभाषा</span>
+              <button class="speak-mini" id="speakPartHi" title="सुनें">🔊</button>
+            </div>
+            <div>${escapeHtml(p.defHi)}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById("speakPartEn").addEventListener("click", () => speakText(p.defEn, "en-IN"));
+      document.getElementById("speakPartHi").addEventListener("click", () => speakText(p.defHi, "hi-IN"));
+      document.getElementById("subListTitle").textContent = `${p.en} — Kinds (${p.subs.length})`;
+      document.getElementById("partProgressText").textContent = `${partCompletedSubs(state.partIdx)}/${p.subs.length} पूरे`;
+
+      const wrap = document.getElementById("subList");
+      wrap.innerHTML = "";
+      p.subs.forEach((s, idx) => {
+        const done = isSubDone(p.id, idx);
+        const fav = Boolean(store.favs[`${p.id}::${idx}`]);
+        const btn = document.createElement("button");
+        btn.className = "sub-item" + (done ? " done" : "");
+        btn.innerHTML = `
+          <div class="sub-num">${done ? "✓" : idx + 1}</div>
+          <div>
+            <div class="sub-title">${escapeHtml(s.en)}</div>
+            <div class="sub-hi">${escapeHtml(s.hi)}</div>
+          </div>
+          <div class="sub-actions">
+            ${fav ? '<span class="star-flag">★</span>' : ""}
+            <span style="color:var(--muted);font-weight:900">›</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          state.subIdx = idx;
+          showView("lesson");
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    // LESSON VIEW
+    function renderLesson() {
+      const p = DATA[state.partIdx];
+      const s = p.subs[state.subIdx];
+      const favKey = `${p.id}::${state.subIdx}`;
+      const favBtn = document.getElementById("favBtn");
+      favBtn.classList.toggle("active", Boolean(store.favs[favKey]));
+      favBtn.textContent = store.favs[favKey] ? "★" : "☆";
+
+      document.getElementById("lessonTitle").textContent = s.en;
+      document.getElementById("lessonHi").textContent = s.hi;
+      document.getElementById("lessonDefEn").textContent = s.defEn;
+      document.getElementById("lessonDefHi").textContent = s.defHi;
+
+      const kwWrap = document.getElementById("lessonKw");
+      kwWrap.innerHTML = "";
+      parseKw(s.kw).forEach(w => {
+        const chip = document.createElement("span");
+        chip.className = "kw-chip";
+        chip.textContent = w;
+        kwWrap.appendChild(chip);
+      });
+
+      // Examples — properly reading [enHtml, hiText] tuples!
+      const exWrap = document.getElementById("lessonExamples");
+      exWrap.innerHTML = "";
+      (s.examples || []).forEach(ex => {
+        const enHtml = Array.isArray(ex) ? ex[0] : (ex.en || "");
+        const hiText = Array.isArray(ex) ? ex[1] : (ex.hi || "");
+        const row = document.createElement("div");
+        row.className = "ex-item";
+        row.innerHTML = `
+          <div style="flex:1;min-width:0">
+            <div class="ex-en">${enHtml}</div>
+            <div class="ex-hi">${escapeHtml(hiText)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+            <button class="speak-btn speak-en-btn" title="English सुनें">🔊</button>
+            <button class="speak-mini speak-hi-btn" title="हिंदी सुनें" style="width:34px;font-size:11px;font-weight:800">हि</button>
+          </div>
+        `;
+        row.querySelector(".speak-en-btn").addEventListener("click", () => speakText(enHtml, "en-IN"));
+        row.querySelector(".speak-hi-btn").addEventListener("click", () => speakText(hiText, "hi-IN"));
+        exWrap.appendChild(row);
+      });
+
+      // Generate FRESH 5 distinct questions every time lesson opens
+      state.lessonQuiz = buildLessonFiveQuestions(state.partIdx, state.subIdx);
+      state.lessonQIdx = 0;
+      state.lessonQCorrect = 0;
+      state.lessonQAnswered = false;
+      state.lessonDoneNow = false;
+      renderLessonPractice();
+
+      document.getElementById("prevSubBtn").disabled = state.subIdx === 0;
+      document.getElementById("nextSubBtn").textContent =
+        state.subIdx < p.subs.length - 1
+          ? `अगला: ${p.subs[state.subIdx + 1].hi} →`
+          : `पूरा ${p.en} देखें ✓`;
+    }
+
+    function renderLessonPractice() {
+      const p = DATA[state.partIdx];
+      const s = p.subs[state.subIdx];
+      const total = state.lessonQuiz.length;
+      const body = document.getElementById("practiceBody");
+      const dots = document.getElementById("qStepDots");
+
+      document.getElementById("practiceTitle").textContent = `${s.hi} — अभ्यास`;
+
+      if (state.lessonDoneNow) {
+        dots.innerHTML = Array.from({ length: total }, () => `<div class="q-dot done"></div>`).join("");
+        document.getElementById("practiceCounter").textContent = `पूरा हुआ ✅`;
+        const nextSub = state.subIdx < p.subs.length - 1 ? p.subs[state.subIdx + 1] : null;
+        body.innerHTML = `
+          <div class="complete-box">
+            <h3>🎉 ${escapeHtml(s.hi)} (${escapeHtml(s.en)}) कंप्लीट!</h3>
+            <p>आपने <strong>${state.lessonQCorrect}/${total}</strong> प्रश्न सही हल किए।</p>
+            <div class="btn-row">
+              <button class="btn btn-soft" id="retryLessonQBtn">🔄 नए 5 प्रश्न</button>
+              <button class="btn btn-good" id="doneNextLessonBtn">${nextSub ? `आगे: ${escapeHtml(nextSub.hi)} →` : "सूची पर जाएँ ✓"}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("retryLessonQBtn").addEventListener("click", () => {
+          state.lessonQuiz = buildLessonFiveQuestions(state.partIdx, state.subIdx);
+          state.lessonQIdx = 0;
+          state.lessonQCorrect = 0;
+          state.lessonQAnswered = false;
+          state.lessonDoneNow = false;
+          renderLessonPractice();
+        });
+        document.getElementById("doneNextLessonBtn").addEventListener("click", () => {
+          if (nextSub) {
+            state.subIdx += 1;
+            showView("lesson");
+          } else {
+            showView("part");
+          }
+        });
+        return;
+      }
+
+      dots.innerHTML = Array.from({ length: total }, (_, i) => {
+        const cls = i < state.lessonQIdx ? "done" : i === state.lessonQIdx ? "active" : "";
+        return `<div class="q-dot ${cls}"></div>`;
+      }).join("");
+      document.getElementById("practiceCounter").textContent = `प्रश्न ${state.lessonQIdx + 1} / ${total}`;
+
+      const cur = state.lessonQuiz[state.lessonQIdx];
+      state.lessonQAnswered = false;
+
+      body.innerHTML = `
+        <div class="q-prompt">
+          <span class="q-meta">${escapeHtml(cur.type)}</span>
+          ${escapeHtml(cur.q)}
+        </div>
+        <div id="lessonOptsWrap"></div>
+        <div class="feedback" id="lessonFb"></div>
+        <div class="btn-row">
+          <button class="btn btn-soft" id="lessonHintBtn">💡 हिंट</button>
+          <button class="btn btn-primary" id="lessonNextQBtn" style="display:none">${state.lessonQIdx < total - 1 ? "अगला प्रश्न →" : "Done / पूरा करें ✓"}</button>
+        </div>
+      `;
+
+      const optsWrap = document.getElementById("lessonOptsWrap");
+      const fb = document.getElementById("lessonFb");
+      const nextBtn = document.getElementById("lessonNextQBtn");
+
+      cur.opts.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-option";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (state.lessonQAnswered) return;
+          state.lessonQAnswered = true;
+          if (norm(opt) === norm(cur.ans)) {
+            btn.classList.add("correct");
+            state.lessonQCorrect += 1;
+            store.xp += 5;
+            fb.className = "feedback good";
+            fb.textContent = `✅ सही है! (+5 XP) — "${cur.ans}"`;
+          } else {
+            btn.classList.add("wrong");
+            Array.from(optsWrap.children).forEach(ch => {
+              if (norm(ch.textContent) === norm(cur.ans)) ch.classList.add("correct");
+            });
+            fb.className = "feedback bad";
+            fb.textContent = `❌ गलत! सही उत्तर है: "${cur.ans}"`;
+          }
+          saveStore();
+          updateHeader();
+          nextBtn.style.display = "block";
+        });
+        optsWrap.appendChild(btn);
+      });
+
+      document.getElementById("lessonHintBtn").addEventListener("click", () => {
+        if (state.lessonQAnswered) return;
+        fb.className = "feedback good";
+        fb.textContent = `💡 हिंट: सही उत्तर "${cur.ans.slice(0, Math.min(2, cur.ans.length))}..." से शुरू होता है।`;
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (state.lessonQIdx < total - 1) {
+          state.lessonQIdx += 1;
+          renderLessonPractice();
+        } else {
+          // Mark lesson DONE!
+          const key = `${p.id}::${state.subIdx}`;
+          if (!store.completed[key]) {
+            store.completed[key] = true;
+            store.xp += 20;
+            saveStore();
+            updateHeader();
+          }
+          state.lessonDoneNow = true;
+          launchConfetti();
+          renderLessonPractice();
+        }
+      });
+    }
+
+    // MIXED QUIZ
+    function renderQuizFilters() {
+      const bar = document.getElementById("quizFilterBar");
+      bar.innerHTML = "";
+      const items = [{ id: "all", label: "सभी (Mix)" }, ...DATA.map(p => ({ id: p.id, label: p.en }))];
+      items.forEach(it => {
+        const b = document.createElement("button");
+        b.className = "pill" + (state.quizFilter === it.id ? " active" : "");
+        b.textContent = it.label;
+        b.addEventListener("click", () => {
+          state.quizFilter = it.id;
+          renderQuizFilters();
+          generateQuizQuestion();
+        });
+        bar.appendChild(b);
+      });
+    }
+
+    function generateQuizQuestion() {
+      const pool = state.quizFilter === "all"
+        ? ALL_LESSONS
+        : ALL_LESSONS.filter(x => x.part.id === state.quizFilter);
+
+      let item = pool[Math.floor(Math.random() * pool.length)];
+      let tries = 0;
+      while (pool.length > 1 && `${item.part.id}::${item.sIdx}` === state.lastQuizKey && tries < 6) {
+        item = pool[Math.floor(Math.random() * pool.length)];
+        tries++;
+      }
+      state.lastQuizKey = `${item.part.id}::${item.sIdx}`;
+
+      const qs = buildLessonFiveQuestions(item.pIdx, item.sIdx);
+      const qObj = qs[Math.floor(Math.random() * qs.length)];
+      state.currentQuiz = { item, qObj };
+      state.quizAnswered = false;
+
+      document.getElementById("quizQuestion").innerHTML =
+        `<span class="q-meta">${escapeHtml(item.part.en)} • ${escapeHtml(item.sub.en)} (${escapeHtml(qObj.type)})</span>${escapeHtml(qObj.q)}`;
+
+      const wrap = document.getElementById("quizOptions");
+      wrap.innerHTML = "";
+      const fb = document.getElementById("quizFeedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      qObj.opts.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-option";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (state.quizAnswered) return;
+          state.quizAnswered = true;
+          if (norm(opt) === norm(qObj.ans)) {
+            btn.classList.add("correct");
+            state.quizStreak += 1;
+            store.quizRight += 1;
+            store.xp += 5;
+            if (state.quizStreak > store.bestStreak) store.bestStreak = state.quizStreak;
+            fb.className = "feedback good";
+            fb.textContent = `✅ सही है! (+5 XP) — ${item.sub.en} (${item.sub.hi})`;
+            if (state.quizStreak % 3 === 0) launchConfetti();
+          } else {
+            btn.classList.add("wrong");
+            state.quizStreak = 0;
+            Array.from(wrap.children).forEach(ch => {
+              if (norm(ch.textContent) === norm(qObj.ans)) ch.classList.add("correct");
+            });
+            fb.className = "feedback bad";
+            fb.textContent = `❌ गलत! सही उत्तर है: "${qObj.ans}" (${item.sub.en} — ${item.sub.hi})`;
+          }
+          document.getElementById("quizStreak").textContent = `🔥 स्ट्रीक: ${state.quizStreak}`;
+          saveStore();
+          updateHeader();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderQuizView() {
+      document.getElementById("quizStreak").textContent = `🔥 स्ट्रीक: ${state.quizStreak}`;
+      renderQuizFilters();
+      if (!state.currentQuiz) generateQuizQuestion();
+    }
+
+    // FLASHCARDS (Fixed to use p.en, s.en, parseKw(s.kw)!)
+    function renderFlashcard() {
+      const item = ALL_LESSONS[state.fcIdx];
+      document.getElementById("fcCounter").textContent = `${state.fcIdx + 1} / ${ALL_LESSONS.length}`;
+      document.getElementById("fcCard").classList.remove("flipped");
+      document.getElementById("fcPartFront").textContent = `${item.part.en} (${item.part.hi})`;
+      document.getElementById("fcTitleFront").textContent = item.sub.en;
+      document.getElementById("fcKwFront").textContent = parseKw(item.sub.kw).slice(0, 5).join(", ");
+      document.getElementById("fcPartBack").textContent = `हिंदी अर्थ`;
+      document.getElementById("fcHiBack").textContent = item.sub.hi;
+      document.getElementById("fcDefBack").textContent = item.sub.defHi;
+    }
+
+    // PROGRESS
+    function renderProgress() {
+      const done = countCompletedSubs();
+      const total = ALL_LESSONS.length;
+      const pct = Math.round((done / total) * 100);
+      const circ = 263.89;
+      document.getElementById("ringCircle").style.strokeDashoffset = circ * (1 - pct / 100);
+      document.getElementById("ringText").textContent = `${pct}%`;
+      document.getElementById("progSub").textContent = `${done}/${total} पाठ पूरे • ${store.xp} XP`;
+      document.getElementById("progQuizStat").textContent = `मिक्स क्विज़ सही: ${store.quizRight} • बेस्ट स्ट्रीक: ${store.bestStreak}`;
+      document.getElementById("progHeadline").textContent =
+        pct >= 100 ? "बधाई हो! ग्रामर चैंपियन!" : pct >= 40 ? "शानदार प्रगति!" : "बहुत अच्छी शुरुआत!";
+
+      const badges = [
+        { emoji: "🌱", name: "पहला कदम", desc: "पहला पाठ पूरा करें", ok: done >= 1 },
+        { emoji: "🔥", name: "क्विज़ हीरो", desc: "5 सही क्विज़ उत्तर", ok: store.quizRight >= 5 },
+        { emoji: "⚡", name: "XP राइज़र", desc: "100+ XP कमाएँ", ok: store.xp >= 100 },
+        { emoji: "👑", name: "ग्रामर चैंपियन", desc: `सभी ${total} पाठ पूरे`, ok: done >= total }
+      ];
+      document.getElementById("badgeGrid").innerHTML = badges.map(b => `
+        <div class="badge-card ${b.ok ? "earned" : ""}">
+          <span class="badge-emoji">${b.emoji}</span>
+          <div class="badge-name">${b.name}</div>
+          <div class="badge-desc">${b.desc}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("partProgressBars").innerHTML = DATA.map((p, idx) => {
+        const c = partCompletedSubs(idx);
+        const pp = Math.round((c / p.subs.length) * 100);
+        return `
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700">
+              <span>${escapeHtml(p.en)} (${escapeHtml(p.hi)})</span>
+              <span>${c}/${p.subs.length}</span>
+            </div>
+            <div class="mini-bar" style="height:7px"><div class="mini-fill" style="width:${pp}%;background:${p.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // LIVE SEARCH (Fixed!)
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchResults.classList.remove("open");
+        searchResults.innerHTML = "";
+        return;
+      }
+      const matches = ALL_LESSONS.filter(item =>
+        item.sub.en.toLowerCase().includes(q) ||
+        item.sub.hi.toLowerCase().includes(q) ||
+        item.part.en.toLowerCase().includes(q) ||
+        item.part.hi.toLowerCase().includes(q) ||
+        parseKw(item.sub.kw).some(w => w.toLowerCase().includes(q))
+      ).slice(0, 10);
+
+      if (!matches.length) {
+        searchResults.innerHTML = `<div style="padding:11px;font-size:13px;color:var(--muted)">कोई परिणाम नहीं मिला।</div>`;
+      } else {
+        searchResults.innerHTML = "";
+        matches.forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = "search-item";
+          btn.innerHTML = `<div><strong>${escapeHtml(item.sub.en)}</strong><small>${escapeHtml(item.part.en)} • ${escapeHtml(item.sub.hi)}</small></div><span>›</span>`;
+          btn.addEventListener("click", () => {
+            searchInput.value = "";
+            searchResults.classList.remove("open");
+            state.partIdx = item.pIdx;
+            state.subIdx = item.sIdx;
+            showView("lesson");
+          });
+          searchResults.appendChild(btn);
+        });
+      }
+      searchResults.classList.add("open");
+    });
+
+    // EVENTS
+    document.getElementById("startBtn").addEventListener("click", () => {
+      document.getElementById("splash").classList.add("hide");
+      renderHome();
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      store.theme = store.theme === "dark" ? "light" : "dark";
+      saveStore();
+      applyTheme();
+    });
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (state.view === "lesson") showView("part");
+      else if (state.view === "part") showView("home");
+    });
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => showView(btn.dataset.tab));
+    });
+    document.getElementById("quickQuizBtn").addEventListener("click", () => showView("quiz"));
+
+    document.getElementById("filterAll").addEventListener("click", () => {
+      state.homeFilter = "all";
+      document.getElementById("filterAll").classList.add("active");
+      document.getElementById("filterSaved").classList.remove("active");
+      renderHome();
+    });
+    document.getElementById("filterSaved").addEventListener("click", () => {
+      state.homeFilter = "saved";
+      document.getElementById("filterSaved").classList.add("active");
+      document.getElementById("filterAll").classList.remove("active");
+      renderHome();
+    });
+
+    document.getElementById("favBtn").addEventListener("click", () => {
+      const p = DATA[state.partIdx];
+      const key = `${p.id}::${state.subIdx}`;
+      store.favs[key] = !store.favs[key];
+      saveStore();
+      renderLesson();
+    });
+
+    document.getElementById("prevSubBtn").addEventListener("click", () => {
+      if (state.subIdx > 0) {
+        state.subIdx -= 1;
+        showView("lesson");
+      }
+    });
+    document.getElementById("nextSubBtn").addEventListener("click", () => {
+      const p = DATA[state.partIdx];
+      if (state.subIdx < p.subs.length - 1) {
+        state.subIdx += 1;
+        showView("lesson");
+      } else {
+        showView("part");
+      }
+    });
+
+    document.getElementById("nextQuizBtn").addEventListener("click", generateQuizQuestion);
+
+    document.getElementById("fcCard").addEventListener("click", () => {
+      document.getElementById("fcCard").classList.toggle("flipped");
+    });
+    document.getElementById("fcFlipBtn").addEventListener("click", () => {
+      document.getElementById("fcCard").classList.toggle("flipped");
+    });
+    document.getElementById("fcPrevBtn").addEventListener("click", () => {
+      state.fcIdx = (state.fcIdx - 1 + ALL_LESSONS.length) % ALL_LESSONS.length;
+      renderFlashcard();
+    });
+    document.getElementById("fcNextBtn").addEventListener("click", () => {
+      state.fcIdx = (state.fcIdx + 1) % ALL_LESSONS.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      store = { ...defaultStore, theme: store.theme };
+      saveStore();
+      updateHeader();
+      renderProgress();
+    });
+
+    // Home & Lesson definition speaker buttons
+    const homeEnBtn = document.getElementById("speakHomeEn");
+    const homeHiBtn = document.getElementById("speakHomeHi");
+    if (homeEnBtn) homeEnBtn.addEventListener("click", () => speakText(document.getElementById("homeDefEnText").textContent, "en-IN"));
+    if (homeHiBtn) homeHiBtn.addEventListener("click", () => speakText(document.getElementById("homeDefHiText").textContent, "hi-IN"));
+    const lEnBtn = document.getElementById("speakLessonEn");
+    const lHiBtn = document.getElementById("speakLessonHi");
+    if (lEnBtn) lEnBtn.addEventListener("click", () => speakText(document.getElementById("lessonDefEn").textContent, "en-IN"));
+    if (lHiBtn) lHiBtn.addEventListener("click", () => speakText(document.getElementById("lessonDefHi").textContent, "hi-IN"));
+
+    renderHome();
+    updateHeader();
+
+    // PWA Offline Service Worker + Auto-Update
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                const bar = document.createElement("div");
+                bar.style.cssText = "position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f4c5c;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,0.3);display:flex;gap:10px;align-items:center;";
+                bar.innerHTML = '<span>🔄 नया अपडेट तैयार है!</span><button style="background:#fbbf24;color:#0b1f27;border:none;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer;">रीलोड करें</button>';
+                bar.querySelector("button").addEventListener("click", () => location.reload());
+                document.body.appendChild(bar);
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
